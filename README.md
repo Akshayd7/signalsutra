@@ -12,7 +12,28 @@ node --test
 
 - `tests/regression.test.js` proves `analyse` / `planCore` outputs and the protected calculation, alert and AI-request source are identical to base commit `eee5880` on fixed synthetic candles (`tests/fixtures/baseline-eee5880.json`, regenerate with `node tests/make-baseline.js`).
 - `tests/explain.test.js` covers the read-only card model and plain-English explanation.
+- `tests/sizing.test.js` covers the Release 2 client-side math: position size (risk amount, quantity, position value, margin with leverage, R-multiple targets, warnings), risk:reward bar, journal R-multiples and stats, daily loss guard, CSV export and setup ordering/filters.
 - `tests/ai-request.test.js` checks the AI quick-check request shape with a mocked `fetch` (the worker is never called).
+
+## Features (Release 2)
+
+- **Setup Finder**: coins inside a valid zone (same rows as the Position Builder), optionally coins within 2% of their zone, sorted by MTF alignment / fresh / score, with Long/Short, Fresh only, MTF 2/3+, Near zone and Watchlist filters. Live indicator shows stream status and last update time.
+- **One-page setup summary** (tap a setup): structure scores, zone, stop, MTF, targets, live volume pace, levels, invalidation, recent alerts and the existing AI block, all read from what the engine already computed.
+- **Live chart**: candlesticks from the same Binance data with zone, stop and targets drawn as lines; the forming candle follows the existing live stream. Uses TradingView Lightweight Charts™ v4.2.3, vendored in `vendor/lightweight-charts/` (Apache-2.0, license included, no CDN).
+- **Position size calculator**: capital, risk % (default 1%), entry (follows live price by default), stop (prefilled from the setup), optional leverage.
+- **Watchlist**, **trade journal** (R-multiples, CSV export) and **daily loss guard**: stored in this browser's localStorage only.
+
+The calculation engine, alerts, live stream, MTF logic and the AI quick-check integration are unchanged (enforced by `tests/regression.test.js`).
+
+## Run or deploy it yourself (free, no one else needed)
+
+The app is plain static files with no build step and no server of its own. It needs only: GitHub Pages (free) to host the files, Binance public market data (fetched by each visitor's browser), and, optionally, the existing free Cloudflare Worker for the AI quick check.
+
+- **Run locally:** download the repo (Code → Download ZIP, or `git clone`), then in the folder run `python3 -m http.server 8000` and open http://localhost:8000. (Opening `index.html` directly works too, but the offline/service-worker part needs `http://localhost` or `https://`.)
+- **Deploy on GitHub Pages:** in the repo on github.com go to Settings → Pages → Build and deployment → Source: "Deploy from a branch", Branch: `main`, folder `/ (root)` → Save. After a minute the app is at `https://<your-username>.github.io/<repo-name>/`. Every push to `main` redeploys automatically.
+- **Updates:** `sw.js` has a `CACHE` name; change it whenever you change the app so installed copies refresh.
+- **Tests (optional):** install Node.js 22+, then run `node --test tests/*.test.js` in the folder.
+- **Offline:** after the first visit the app shell (page, icons, chart library) is cached by the service worker; market data still needs a connection.
 
 ## Privacy
 
