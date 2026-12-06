@@ -1,6 +1,6 @@
 // SignalSutra service worker. Network-first for the page so a new version always wins when online;
 // cache is only the offline fallback. Cross-origin requests (Binance API) are never touched.
-const CACHE = "signalsutra-shell-r2-modern-sizing-v1";
+const CACHE = "signalsutra-shell-r3-pro-client-v1";
 const SHELL = ["./", "index.html", "privacy.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/icon.svg", "vendor/lightweight-charts/lightweight-charts.standalone.production.js"];
 self.addEventListener("install", e => {
   // cache:"reload" skips the HTTP cache so the precache is never an old copy

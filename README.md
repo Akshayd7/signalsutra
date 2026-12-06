@@ -25,6 +25,13 @@ node --test
 
 The calculation engine, alerts, live stream, MTF logic and the AI quick-check integration are unchanged (enforced by `tests/regression.test.js`).
 
+## Release 3: professional client view
+
+- **Clean main screen**: only the Setup Finder entries (coin, direction, entry zone, stop, targets, live price, MTF and score chips). Tap a setup for the live chart and position size calculator.
+- Hidden from the main view (code and engine kept, presentation only): help/glossary text, momentum lists, Position Builder list (its rows still feed the Setup Finder and the AI quick check), AI research desk, alerts settings, trade journal, social links. Footer is one line with the disclaimer, privacy link and Lightweight Charts attribution.
+- **Setup assistant chat** (floating "Ask" button): answers from the app's own scan data and a built-in FAQ (entry zone, stop, targets, R, sizing, MTF, leverage). For a coin inside a valid zone it runs the existing AI quick check (same `aiRunQuick` request, worker unchanged) and shows the result conversationally, marked unverified. It never invents prices and every answer carries the educational disclaimer.
+- The existing worker only supports `POST /quick-check` with a zone event, so the chat is not a free-form AI chat. A true free-form chat would need a new endpoint (for example `/chat`) on a worker that takes a message plus app context, with its own rate limit and guardrails.
+
 ## Run or deploy it yourself (free, no one else needed)
 
 The app is plain static files with no build step and no server of its own. It needs only: GitHub Pages (free) to host the files, Binance public market data (fetched by each visitor's browser), and, optionally, the existing free Cloudflare Worker for the AI quick check.
