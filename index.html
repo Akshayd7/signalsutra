@@ -605,7 +605,9 @@ body.bx footer.r3-foot{padding-bottom:20px;order:50}
 .bx-filt{display:flex;gap:6px;padding:0 14px 6px;flex-wrap:wrap}
 .bx-filt button{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:4px 10px;font:600 12px var(--font,system-ui);cursor:pointer;min-height:30px}
 .bx-filt button.on{color:#181a20;background:var(--y);border-color:var(--y)}.bx-filt small{font-weight:500}
-.bx-sum{display:block;font-size:11px;color:#b7bdc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bx-sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px;line-height:1.4;color:#b7bdc6;overflow:hidden;margin-top:1px}
+body.bx :is(#bx-nav,.bx-btn,.bxp-head,.bx-fav,.bx-search,.bx-brand) svg{background:none;border-radius:0}
+:is(#bt-lc,#bx-lc) a svg{background:none;border-radius:0;width:auto;height:auto}
 .bx-p div .bx-tag:first-child{margin-left:0}
 .bx-tag.st-strong{color:var(--g);background:rgba(14,203,129,.12)}.bx-tag.st-medium{color:var(--y);background:rgba(240,185,11,.12)}.bx-tag.st-weak{color:var(--mut);background:rgba(255,255,255,.06)}
 .ai-ins{background:linear-gradient(160deg,#1e2329,#181a20 60%);border-color:#3a3214}
@@ -642,7 +644,7 @@ body.bx footer.r3-foot{padding-bottom:20px;order:50}
 .pt-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.pt-stats div{background:var(--card-2);border:0}.pt-stats b{font-size:15px;font-variant-numeric:tabular-nums}
 b.up,.pt-pnl.up{color:var(--g)}b.dn,.pt-pnl.dn{color:var(--r)}
 .pt-set{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;margin:8px 14px 0}.bx-card .pt-set{margin:8px 0}
-.pt-set label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut)}
+.pt-set label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);text-align:left;align-items:stretch}
 .pt-set input,.bx-calc select,.bx-calc textarea{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);color:var(--tx);padding:0 10px;font:15px var(--font,system-ui);min-width:0;width:100%}
 .bx-calc textarea{height:auto;padding:8px 10px;font-size:14px;resize:vertical}.bx-calc label.w{grid-column:1/-1}
 .pt-set .bx-btn{height:42px;padding:0 12px;font-size:13px}
@@ -2815,11 +2817,11 @@ function ptTicketOpen(T){
 <p class="pt-tk-ban">Virtual money only. No real order is sent anywhere.</p>
 ${T.summary?`<p class="pt-tk-why"><b>${esc(T.strength||"")} setup</b> · ${esc(T.summary)}</p>`:`<p class="pt-tk-why warn"><b>No clear setup = no trade.</b> No app setup on this bar; levels below are ATR defaults for practice. Edit them.</p>`}
 <div class="pt-seg2" role="group" aria-label="Side"><button type="button" data-ptside="long" class="${T.side==="long"?"on l":""}">Long</button><button type="button" data-ptside="short" class="${T.side==="short"?"on s":""}">Short</button></div>
-<div class="bx-calc"><label>Entry type<select id="ptk-type"><option value="now"${lim?"":" selected"}>Fill now at ${T.price?fmt(T.price):"price"}</option><option value="limit"${lim?" selected":""}>Limit (fills when price reaches it)</option></select></label>
-<label>Entry<input id="ptk-entry" inputmode="decimal" autocomplete="off" value="${lim?+pl.mid.toPrecision(8):T.price?+T.price.toPrecision(8):""}"></label>
-<label>Stop<input id="ptk-stop" inputmode="decimal" autocomplete="off" value="${pl?+pl.stop.toPrecision(8):""}"></label>
-<label>Final target<select id="ptk-tsel">${ts.map(t=>`<option value="${t.n}"${String(t.n)===tsel?" selected":""}>T${t.n} ${esc(taShort(t.src))} · ${t.rrNet.toFixed(1)}R</option>`).join("")}<option value="c">Custom</option></select></label>
-<label>Target price<input id="ptk-target" inputmode="decimal" autocomplete="off" value="${tgt?+tgt.toPrecision(8):""}"></label>
+<div class="bx-calc"><label>Entry type<select id="ptk-type"><option value="now"${lim?"":" selected"}>Fill now</option><option value="limit"${lim?" selected":""}>Limit order</option></select></label>
+<label>Entry<input id="ptk-entry" inputmode="decimal" autocomplete="off" value="${lim?+pl.mid.toPrecision(6):T.price?+T.price.toPrecision(6):""}"></label>
+<label>Stop<input id="ptk-stop" inputmode="decimal" autocomplete="off" value="${pl?+pl.stop.toPrecision(6):""}"></label>
+<label>Final target<select id="ptk-tsel">${ts.map(t=>`<option value="${t.n}"${String(t.n)===tsel?" selected":""}>T${t.n} · ${t.rrNet.toFixed(1)}R</option>`).join("")}<option value="c">Custom</option></select></label>
+<label>Target price<input id="ptk-target" inputmode="decimal" autocomplete="off" value="${tgt?+tgt.toPrecision(6):""}"></label>
 <label>Risk % of balance<input id="ptk-risk" inputmode="decimal" autocomplete="off" value="${esc(PT.st.riskPct)}"></label></div>
 <details class="pt-mg"${+mg.scale>0||mg.be||+mg.trail>0?" open":""}><summary>Trade management</summary><div class="bx-calc">
 <label>Scale-out at T1<select id="ptk-scale"><option value="0">Off</option><option value="0.5"${mg.scale==="0.5"?" selected":""}>50% at T1</option><option value="0.33"${mg.scale==="0.33"?" selected":""}>33% at T1</option></select></label>
@@ -2850,6 +2852,8 @@ function ptTkRead(){
   if(out.rrNet<TA_MIN_RR)out.warn.push("R:R after fees is "+out.rrNet.toFixed(2)+", below 1.5.");
   const ru=ptRules(book,{side,sym:T.sym,dayStart:r2DayStart(),daily:T.mode!=="bt"});out.block=ru.block;out.warn.push(...ru.warn);out.cooldown=ru.cooldown;
   const atr=T.atr;if(atr>0&&risk<atr)out.warn.push("Stop is less than 1× ATR from entry: inside normal noise.");
+  const sc=psNum(v("ptk-scale"))||0,be=!!($("ptk-be")||{}).checked,t1=T.plan&&T.plan.targets[0];
+  if((sc>0||be)&&!(t1&&(t1.price-entry)*k>0&&(target-t1.price)*k>0))out.warn.push("Scale-out / breakeven need T1 between entry and the final target; they are off for this trade.");
   return out;
 }
 function ptTkCalc(){
@@ -3030,7 +3034,8 @@ function ptInit(){
     const sd=e.target.closest("[data-ptside]");if(sd&&PT.tk){PT.tk.side=sd.dataset.ptside;tk.querySelectorAll("[data-ptside]").forEach(b=>{const on=b.dataset.ptside===PT.tk.side;b.className=on?"on "+(PT.tk.side==="long"?"l":"s"):""});ptTkCalc();return}
     if(e.target.closest("#ptk-ok")){ptTkConfirm();return}});
   tk.addEventListener("input",()=>ptTkCalc());
-  tk.addEventListener("change",e=>{if(e.target.id==="ptk-tsel"&&PT.tk&&PT.tk.plan){const t=PT.tk.plan.targets.find(x=>String(x.n)===e.target.value);if(t)$("ptk-target").value=String(+t.price.toPrecision(8))}if(e.target.id==="ptk-target")$("ptk-tsel").value="c";ptTkCalc()});
+  tk.addEventListener("change",e=>{if(e.target.id==="ptk-tsel"&&PT.tk&&PT.tk.plan){const t=PT.tk.plan.targets.find(x=>String(x.n)===e.target.value);if(t)$("ptk-target").value=String(+t.price.toPrecision(6))}if(e.target.id==="ptk-target")$("ptk-tsel").value="c";
+    if((e.target.id==="ptk-scale"&&+e.target.value>0||e.target.id==="ptk-be"&&e.target.checked)&&PT.tk&&PT.tk.plan&&$("ptk-tsel").value==="1"){const t2=PT.tk.plan.targets[1];if(t2){$("ptk-tsel").value="2";$("ptk-target").value=String(+t2.price.toPrecision(6))}}ptTkCalc()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&PT.tk)ptTicketClose()});
   rkBtcLoad();setInterval(ptTick,1000);
 }
