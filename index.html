@@ -484,7 +484,7 @@ body.sheet-on #chat-fab{width:52px;padding:0;justify-content:center}body.sheet-o
 body.bx{--bg:#0b0e11;--card:#181a20;--card-2:#1e2329;--line:#2b3139;--line-soft:#23282f;--tx:#eaecef;--mut:#929aa5;--g:#0ecb81;--r:#f6465d;--b:#f0b90b;--y:#f0b90b;--amber:#f5a04a;background:var(--bg);padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.bx .seg button.on{background:var(--y);color:#181a20}
 body.bx #chat-fab{display:none!important}
-body.bx .appbar h1{display:none}
+body.bx .appbar h1{display:none}body.bx .appbar{justify-content:flex-end;padding:6px 14px;border-bottom:0}
 body.bx[data-view="markets"] :is(.appbar,#controls,#status,#src,#journal,#momentum,#setups,#positions,#ai-quick,#ai-desk,#alerts,#deeplink,#bx-pair),
 body.bx[data-view="pair"] :is(.appbar,#controls,#status,#src,#journal,#momentum,#setups,#positions,#ai-quick,#ai-desk,#alerts,#deeplink,#bx-markets,#bx-top),
 body.bx[data-view="setups"] :is(#bx-markets,#bx-pair){display:none!important}
@@ -493,7 +493,7 @@ body.bx[data-view="setups"] :is(#bx-markets,#bx-pair){display:none!important}
 .bx-r1{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .bx-brand{display:flex;align-items:center;gap:7px;margin-right:auto;font-weight:750;font-size:16px;letter-spacing:.2px;color:var(--tx)}
 .bx-brand svg{width:24px;height:24px;flex:none}.bx-brand em{font-style:normal;color:var(--y)}
-.bx-live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);white-space:nowrap}
+.bx-live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);white-space:nowrap;min-width:0;overflow:hidden}.bx-live>span{overflow:hidden;text-overflow:ellipsis}
 .bx-live b{color:var(--tx);font-weight:650}
 .bx-live .ldot{width:8px;height:8px;border-radius:50%;background:#5e6673;display:inline-block}
 .bx-live.on .ldot{background:var(--g);box-shadow:0 0 0 3px rgba(14,203,129,.18)}.bx-live.wait .ldot{background:var(--y)}
@@ -509,19 +509,19 @@ body.bx[data-view="setups"] :is(#bx-markets,#bx-pair){display:none!important}
 .bx-sort{display:flex;align-items:center;gap:6px;padding:10px 14px 6px;font-size:12px;color:var(--mut)}
 .bx-sort button{background:var(--card-2);border:1px solid transparent;color:var(--mut);border-radius:7px;padding:5px 10px;font:600 12px var(--font,system-ui);cursor:pointer;min-height:30px}
 .bx-sort button.on{color:var(--tx);border-color:var(--line)}
-.bx-hdr{display:grid;grid-template-columns:28px 1fr 1fr 84px;gap:8px;padding:6px 14px;font-size:11px;color:var(--mut)}
+.bx-hdr{display:grid;grid-template-columns:28px minmax(0,1fr) auto 84px;gap:8px;padding:6px 14px;font-size:11px;color:var(--mut)}
 .bx-hdr span:nth-child(3){text-align:right}.bx-hdr span:nth-child(4){text-align:right}
-.bx-row{display:grid;grid-template-columns:28px 1fr 1fr 84px;gap:8px;align-items:center;padding:10px 14px;cursor:pointer;border:0;width:100%;background:none;color:inherit;text-align:left}
+.bx-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 84px;gap:8px;align-items:center;padding:10px 14px;cursor:pointer;border:0;width:100%;background:none;color:inherit;text-align:left}
 .bx-row:active,.bx-row:hover{background:rgba(255,255,255,.03)}
 .bx-row:focus-visible{outline:2px solid var(--y);outline-offset:-2px}
 .bx-fav{width:28px;height:28px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;color:#5e6673}
 .bx-fav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
 .bx-fav.on{color:var(--y)}.bx-fav.on svg{fill:var(--y)}
 .bx-p{min-width:0}.bx-p b{font-size:15px;font-weight:650;color:var(--tx)}.bx-p b small{color:var(--mut);font-weight:500;font-size:12px}
-.bx-p div{font-size:11px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bx-tag{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.bx-p div{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.7}
+.bx-tag{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:0;white-space:nowrap}
 .bx-tag.l{color:var(--g);background:rgba(14,203,129,.12)}.bx-tag.s{color:var(--r);background:rgba(246,70,93,.12)}.bx-tag.n{color:var(--mut);background:rgba(255,255,255,.06)}
-.bx-l{text-align:right;min-width:0}.bx-l b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx);overflow:hidden;text-overflow:ellipsis}
+.bx-l{text-align:right;min-width:64px}.bx-l b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx);overflow:hidden;text-overflow:ellipsis}
 .bx-l small{font-size:11px;color:var(--mut)}
 .bx-c{justify-self:end;width:80px;height:34px;border-radius:6px;display:grid;place-items:center;font:700 14px var(--font,system-ui);font-variant-numeric:tabular-nums;color:#fff}
 .bx-c.up{background:var(--g)}.bx-c.dn{background:var(--r)}.bx-c.na{background:#2b3139;color:var(--mut)}
@@ -554,7 +554,7 @@ body.bx[data-view="setups"] :is(#bx-markets,#bx-pair){display:none!important}
 .bx-band.s{background:rgba(246,70,93,.13);border-top:1px solid rgba(246,70,93,.5);border-bottom:1px solid rgba(246,70,93,.5)}
 .bxp-leg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px;font-size:11px;color:var(--mut);border-bottom:1px solid var(--line)}
 .bxp-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:2px;margin-right:4px}
-.bxp-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:20px;z-index:3}
+.bxp-msg[hidden]{display:none}.bxp-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:20px;z-index:3}
 .bx-card{margin:12px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .bx-card h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .bx-card h3 small{color:var(--mut);font-weight:500;font-size:11px}
@@ -597,7 +597,7 @@ body.bx footer.r3-foot{padding-bottom:20px;order:50}
 @media(max-width:480px){body.bx #chat{left:0;right:0;width:100%;bottom:calc(60px + env(safe-area-inset-bottom));height:calc(100vh - 60px - 48px - env(safe-area-inset-bottom));border-radius:18px 18px 0 0}}
 @media(min-width:821px){#bx-markets,#bx-pair{max-width:760px;width:100%;margin:0 auto}#bx-top .bx-r1,#bx-top .bx-search{max-width:732px;margin-left:auto;margin-right:auto}}
 </style></head><body>
-<div id="bx-top" role="banner"><div class="bx-r1"><span class="bx-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#181a20"/><path d="M5 18h5l3-8 5 14 3-9 2 3h4" fill="none" stroke="#f0b90b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Signal<em>Sutra</em></span><div id="bx-live" class="bx-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><span><b id="bx-live-t">Connecting</b> · <span id="bx-live-s">waiting for data</span></span></div></div>
+<div id="bx-top" role="banner"><div class="bx-r1"><span class="bx-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#181a20"/><path d="M5 18h5l3-8 5 14 3-9 2 3h4" fill="none" stroke="#f0b90b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Signal<em>Sutra</em></span></span><div id="bx-live" class="bx-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><span><b id="bx-live-t">Connecting</b> · <span id="bx-live-s">waiting for data</span></span></div></div>
 <label class="bx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bx-q" type="search" placeholder="Search coin, e.g. BTC" aria-label="Search markets" autocomplete="off" spellcheck="false"></label></div>
 <section id="bx-markets" aria-label="Markets">
 <div class="bx-tabs" role="tablist" aria-label="Market lists"><button type="button" role="tab" data-tab="all">All</button><button type="button" role="tab" data-tab="setups">Setups <small id="bx-n-setups"></small></button><button type="button" role="tab" data-tab="fav">Favorites <small id="bx-n-fav"></small></button></div>
@@ -2181,7 +2181,7 @@ function bxSetups(){let a=[];try{a=r2Items()}catch(e){}const m={};
   for(const x of a){const p=m[x.sym];if(!p||(p.kind!=="in"&&x.kind==="in")||(p.kind===x.kind&&x.score>p.score))m[x.sym]=x}return m}
 const BX_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
 function bxTagHTML(x){if(!x)return "";const l=x.side==="bull";
-  return x.kind==="in"?`<span class="bx-tag ${l?"l":"s"}">${l?"Long":"Short"} zone</span>`:`<span class="bx-tag n">${x.dist.toFixed(1)}% to ${l?"long":"short"} zone</span>`}
+  return x.kind==="in"?`<span class="bx-tag ${l?"l":"s"}">${l?"Long":"Short"} zone</span>`:`<span class="bx-tag n">${l?"Long":"Short"} ${x.dist.toFixed(1)}% away</span>`}
 function bxRenderMarkets(force){
   const box=$("bx-list");if(!box)return;
   const st=BX.st,set=bxSetups(),q=BX.q.trim().toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/USDT$/,"");
@@ -2199,7 +2199,7 @@ function bxRenderMarkets(force){
   rows.sort((a,b)=>(key(a)-key(b))*st.dir||a.sym.localeCompare(b.sym));
   if(!rows.length){box.innerHTML=`<div class="bx-empty">${q?"No scanned pair matches “"+esc(q)+"”. The app scans the top 30 USDT pairs by volume, plus PAXG.":st.tab==="fav"?"No favorites yet. Tap ☆ next to a pair to add it.":"No coins have an entry zone setup on "+esc(dataTF)+" right now."}</div>`;return}
   box.innerHTML=rows.map(r=>{const t=BX.t24[r.sym],c=bxChg(r.sym),L=r2Live(r.sym),fav=bxFav(r.sym),sc=Math.max(r.bull.score,r.bear.score);
-    return `<div class="bx-row" role="button" tabindex="0" data-bxsym="${esc(r.sym)}" aria-label="Open ${esc(r.sym)}/USDT"><button type="button" class="bx-fav${fav?" on":""}" data-bxfav="${esc(r.sym)}" aria-pressed="${fav}" aria-label="${fav?"Remove "+esc(r.sym)+" from":"Add "+esc(r.sym)+" to"} favorites">${BX_STAR}</button><div class="bx-p"><b>${esc(r.sym)}<small> /USDT</small></b>${bxTagHTML(set[r.sym])}<div>Vol ${t?bxVol(t.qv):"…"}</div></div><div class="bx-l"><b data-sspx="${esc(r.sym)}">${r2Px(L.p)}</b><small>Score ${sc}</small></div><div class="bx-c ${c==null?"na":c>=0?"up":"dn"}">${c==null?"n/a":(c>=0?"+":"")+c.toFixed(2)+"%"}</div></div>`}).join("");
+    return `<div class="bx-row" role="button" tabindex="0" data-bxsym="${esc(r.sym)}" aria-label="Open ${esc(r.sym)}/USDT"><button type="button" class="bx-fav${fav?" on":""}" data-bxfav="${esc(r.sym)}" aria-pressed="${fav}" aria-label="${fav?"Remove "+esc(r.sym)+" from":"Add "+esc(r.sym)+" to"} favorites">${BX_STAR}</button><div class="bx-p"><b>${esc(r.sym)}<small> /USDT</small></b><div>Vol ${t?bxVol(t.qv):"…"}${bxTagHTML(set[r.sym])}</div></div><div class="bx-l"><b data-sspx="${esc(r.sym)}">${r2Px(L.p)}</b><small>Score ${sc}</small></div><div class="bx-c ${c==null?"na":c>=0?"up":"dn"}">${c==null?"n/a":(c>=0?"+":"")+c.toFixed(2)+"%"}</div></div>`}).join("");
 }
 // ---- views ----
 function bxShow(v){
@@ -2349,13 +2349,13 @@ function bxWsStop(){clearTimeout(BX.wsT);const ws=BX.ws;BX.ws=null;BX.live=null;
 function bxTick(){
   try{
     const ls=r2LiveState(),lv=$("bx-live");
-    if(lv){lv.className="bx-live "+ls.cls;$("bx-live-t").textContent=ls.txt;$("bx-live-s").textContent=updatedAt?"updated "+updatedAt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}):scanFailed?"data unavailable":"waiting for data"}
+    if(lv){lv.className="bx-live "+ls.cls;$("bx-live-t").textContent=ls.txt;$("bx-live-s").textContent=updatedAt?"updated "+updatedAt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):scanFailed?"data unavailable":"waiting for data"}
     if(results!==BX.lastRes){BX.lastRes=results;bxTicker(true);if(BX.pair){if(!results.find(r=>r.sym===BX.pair.sym)){bxShow("markets");return}bxPairSetup(false)}}
     if(BX.view==="markets")bxRenderMarkets(false);
     if(Date.now()-BX.t24At>60000&&BX.view!=="setups")bxTicker();
     if(BX.pair){const P=BX.pair,live=BX.live&&BX.live.sym===P.sym&&Date.now()-BX.live.at<30000,p=live?BX.live.p:r2Live(P.sym).p,el=$("bxp-px");
       if(el){const t=r2Px(p);if(el.textContent!==t){const prev=psNum(el.dataset.v);el.textContent=t;el.classList.toggle("up",prev!=null&&p>prev);el.classList.toggle("dn",prev!=null&&p<prev)}el.dataset.v=p}
-      const src=$("bxp-src");if(src)src.textContent=live?"live "+P.tf+" stream":"last refresh "+(updatedAt?updatedAt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"");
+      const src=$("bxp-src");if(src)src.textContent=live?"live":"last refresh";
       bxCalcSync();bxBand()}
     bxNav();
   }catch(e){console.error("bx",e)}
