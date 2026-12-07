@@ -2504,7 +2504,10 @@ function bxInit(){
 // ---- Release 5: chart-level targets (ta*), risk checks (rk*), setup read (wy*), paper trading (pt*), backtest (bt*) ----
 // New code only. Engine outputs (analyse, planCore, positionCandidates, zoneProx) are CALLED read-only and never changed.
 // Paper trading and backtests use virtual money only: no exchange account, no API keys, no order code.
-const TA_EXT=[2,3,4.5,6,7.5,9],TA_MIN_RR=1.5,RK_DEF_FEE=0.1,RK_DEF_SLIP=0.05;
+const TA_EXT=[2,3,4.5,6,7.5,9];
+const TA_MIN_RR=1.5;
+const RK_DEF_FEE=0.1;
+const RK_DEF_SLIP=0.05;
 // Unbroken past-price levels in the trade direction: swing highs / equal highs for longs, lows for shorts.
 function taLevels(r,side){
   const out=[];if(!r)return out;const add=(p,src,eq,sw)=>{if(!sw&&Number.isFinite(p)&&p>0)out.push({p,src,eq:!!eq})};
@@ -2684,7 +2687,8 @@ function ptReview(h){h=(h||[]).filter(t=>t&&Number.isFinite(t.r));const st=ptSta
   const wins=h.filter(t=>t.r>0),loss=h.filter(t=>t.r<=0),aw=wins.length?wins.reduce((s,t)=>s+t.r,0)/wins.length:0,al=loss.length?loss.reduce((s,t)=>s+t.r,0)/loss.length:0;
   return {stats:st,avgWinR:wins.length?aw:null,avgLossR:loss.length?al:null,expectancyR:st.n?st.winRate*aw+(1-st.winRate)*al:null,expectancyUsd:st.n?st.totalPnl/st.n:null,
     byEmotion:grp(t=>t.emo),bySetup:grp(t=>t.src==="setup"?"app setup":"manual"),mistakes:h.filter(t=>t.mistake).length,impulse:h.filter(t=>t.emo==="FOMO"||t.emo==="revenge").length}}
-const PT_MAX_OPEN=3,PT_DAY_LIMIT_R=3;
+const PT_MAX_OPEN=3;
+const PT_DAY_LIMIT_R=3;
 // Position rules: max open, daily paper loss limit (in R), correlated same-side alt positions.
 function ptRules(book,inp){inp=inp||{};const block=[],warn=[],open=(book.open||[]),side=inp.side;
   if(open.length>=PT_MAX_OPEN)block.push("Max "+PT_MAX_OPEN+" open paper positions. Close one first.");
