@@ -32,6 +32,15 @@ The calculation engine, alerts, live stream, MTF logic and the AI quick-check in
 - **Setup assistant chat** (floating "Ask" button): answers from the app's own scan data and a built-in FAQ (entry zone, stop, targets, R, sizing, MTF, leverage). For a coin inside a valid zone it runs the existing AI quick check (same `aiRunQuick` request, worker unchanged) and shows the result conversationally, marked unverified. It never invents prices and every answer carries the educational disclaimer.
 - The existing worker only supports `POST /quick-check` with a zone event, so the chat is not a free-form AI chat. A true free-form chat would need a new endpoint (for example `/chat`) on a worker that takes a message plus app context, with its own rate limit and guardrails.
 
+## Release 4: market-terminal UI (presentation layer only)
+- Mobile-first layout (390x844) with a dark, high-contrast palette, a compact top bar (app name, market search, live indicator with last-update time) and a bottom nav: Markets / Setups / Ask.
+- **Markets**: every scanned pair with last price, colored 24h change and 24h quote volume; tabs All / Setups / Favorites (favorites are the existing watchlist, stored in this browser); sort by volume, 24h change or structure score (tap again to flip direction).
+- **Pair screen**: big price, 24h change, 24h high/low/volume, and a candlestick + volume chart (vendored Lightweight Charts) with 15m / 1h / 4h / 1D tabs. The coin's existing setup is drawn on the chart as labelled lines and a band: Entry zone, Stop, T1, T2, T3, copied from the scanner's outputs for the scan timeframe (never recalculated). Below: setup summary, position size calculator (same psCalc arithmetic), and "Ask" which opens the existing chat prefilled for that coin.
+- **Setups**: the existing Release 3 Setup Finder view (scan timeframe, filters, setup cards, setup sheet with journal), unchanged.
+- Data: Binance public market data only (24hr ticker for 24h stats, REST klines for the chart timeframe, one public kline WebSocket for the open pair). No keys, no paid feeds, no CDNs, no order buttons.
+- The engine, alerts, live stream, MTF and AI request code are byte-identical to the base commit (tests/regression.test.js, tests/ai-request.test.js). Service worker cache: `signalsutra-shell-r4-binance-ui-v1`.
+- Educational tool. Not financial advice. Not affiliated with Binance.
+
 ## Run or deploy it yourself (free, no one else needed)
 
 The app is plain static files with no build step and no server of its own. It needs only: GitHub Pages (free) to host the files, Binance public market data (fetched by each visitor's browser), and, optionally, the existing free Cloudflare Worker for the AI quick check.
