@@ -488,6 +488,8 @@ body.bx .appbar h1{display:none}body.bx .appbar{justify-content:flex-end;padding
 body.bx[data-view="markets"] :is(.appbar,#controls,#status,#src,#journal,#momentum,#setups,#positions,#ai-quick,#ai-desk,#alerts,#deeplink,#bx-pair),
 body.bx[data-view="pair"] :is(.appbar,#controls,#status,#src,#journal,#momentum,#setups,#positions,#ai-quick,#ai-desk,#alerts,#deeplink,#bx-markets,#bx-top),
 body.bx[data-view="setups"] :is(#bx-markets,#bx-pair){display:none!important}
+body.bx[data-view="paper"] :is(.appbar,#controls,#status,#src,#journal,#momentum,#setups,#positions,#ai-quick,#ai-desk,#alerts,#deeplink,#bx-markets,#bx-pair,#bx-top){display:none!important}
+body.bx:not([data-view="paper"]) #pt-page{display:none!important}
 #bx-top,#bx-markets,#bx-pair{order:-5}
 #bx-top{position:sticky;top:0;z-index:45;background:rgba(11,14,17,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:8px 14px 10px;display:block}
 .bx-r1{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -596,15 +598,101 @@ body.bx .sh-panel{padding-bottom:16px}
 body.bx footer.r3-foot{padding-bottom:20px;order:50}
 @media(max-width:480px){body.bx #chat{left:0;right:0;width:100%;bottom:calc(60px + env(safe-area-inset-bottom));height:calc(100vh - 60px - 48px - env(safe-area-inset-bottom));border-radius:18px 18px 0 0}}
 @media(min-width:821px){#bx-markets,#bx-pair{max-width:760px;width:100%;margin:0 auto}#bx-top .bx-r1,#bx-top .bx-search{max-width:732px;margin-left:auto;margin-right:auto}}
+/* ---- Release 5: setups-only markets, setup read, risk checks, paper trading, backtest ---- */
+.bx-mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:12px 14px 4px}
+.bx-mhead b{font-size:17px;color:var(--tx)}.bx-mhead small{color:var(--y);font-weight:650;font-size:12px;margin-left:4px}.bx-mhead span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.bx-link{background:none;border:0;color:var(--y);font:600 12px var(--font,system-ui);cursor:pointer;min-height:36px;padding:0;white-space:nowrap}
+.bx-filt{display:flex;gap:6px;padding:0 14px 6px;flex-wrap:wrap}
+.bx-filt button{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:4px 10px;font:600 12px var(--font,system-ui);cursor:pointer;min-height:30px}
+.bx-filt button.on{color:#181a20;background:var(--y);border-color:var(--y)}.bx-filt small{font-weight:500}
+.bx-sum{display:block;font-size:11px;color:#b7bdc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bx-p div .bx-tag:first-child{margin-left:0}
+.bx-tag.st-strong{color:var(--g);background:rgba(14,203,129,.12)}.bx-tag.st-medium{color:var(--y);background:rgba(240,185,11,.12)}.bx-tag.st-weak{color:var(--mut);background:rgba(255,255,255,.06)}
+.ai-ins{background:linear-gradient(160deg,#1e2329,#181a20 60%);border-color:#3a3214}
+.ai-ins-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}.ai-ins-h b{font-size:15px}.ai-ins-h small{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.ai-none{font-size:13px;color:var(--mut);margin:0 0 10px;line-height:1.5}.ai-none b{color:var(--tx)}
+.ai-kv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.ai-kv div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 9px;min-width:0}
+.ai-kv span{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ai-kv b{font-size:14px;font-variant-numeric:tabular-nums}
+.ai-kv b.st{color:var(--amber)}.ai-kv b.tg{color:var(--y)}
+.ai-line{font-size:12px;color:#c9ced6;margin:0 0 10px;line-height:1.45}
+.bx-acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bx-acts2 .bx-btn{font-size:13px;height:44px;padding:0 6px}
+.bx-acts1{grid-template-columns:1fr}
+.wy-meter{margin:0 0 8px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px}
+.wy-meter summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:700;font-size:14px}.wy-meter summary::-webkit-details-marker{display:none}
+.wy-meter summary small{margin-left:auto;color:var(--mut);font-weight:500;font-size:11px}
+.wy-bars{display:inline-flex;gap:3px;align-items:flex-end}.wy-bars i{width:6px;border-radius:2px;background:#2b3139;display:block}.wy-bars i:nth-child(1){height:8px}.wy-bars i:nth-child(2){height:12px}.wy-bars i:nth-child(3){height:16px}
+.wy-meter.strong .wy-bars i.on{background:var(--g)}.wy-meter.medium .wy-bars i.on{background:var(--y)}.wy-meter.weak .wy-bars i.on{background:var(--r)}
+.wy-meter.strong summary{color:var(--g)}.wy-meter.medium summary{color:var(--y)}.wy-meter.weak summary{color:#f08a9a}
+.wy-meter ul{list-style:none;margin:0;padding:0 10px 4px;font-size:12px}.wy-meter li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line-soft);color:var(--mut)}.wy-meter li b{color:var(--tx)}
+.wy-meter p{margin:0;padding:4px 10px 8px;font-size:11px;color:var(--mut)}
+.wy-list{margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:#d5d9df}.wy-list li{margin:3px 0}
+.rk-list{list-style:none;margin:0;padding:0}.rk-list li{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line-soft);font-size:12px;line-height:1.4}
+.rk-list li:first-child{border-top:0}.rk-list b{font-size:11px;border-radius:4px;padding:1px 0;text-align:center;align-self:start}.rk-list em{font-style:normal;font-weight:650;color:var(--tx);display:block}.rk-list span{color:var(--mut);min-width:0}
+.rk-pass b{color:var(--g);background:rgba(14,203,129,.12)}.rk-caution b{color:var(--y);background:rgba(240,185,11,.12)}.rk-fail b{color:var(--r);background:rgba(246,70,93,.12)}.rk-na b{color:var(--mut);background:rgba(255,255,255,.06)}
+.r5-old{font-size:11px;color:var(--amber);margin:4px 0}#sheet .r5-old{margin:0;padding:6px 16px}
+#pt-page{padding:0 0 12px;order:-5}
+.pt-head{position:sticky;top:0;z-index:45;background:rgba(11,14,17,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px 0}
+.pt-head h2{margin:0 0 4px;font-size:18px}
+.pt-tabs{display:flex;gap:18px}.pt-tabs button{background:none;border:0;color:var(--mut);font:600 14px var(--font,system-ui);padding:6px 0 10px;cursor:pointer;position:relative;min-height:40px}
+.pt-tabs button.on{color:var(--tx)}.pt-tabs button.on::after{content:"";position:absolute;left:20%;right:20%;bottom:-1px;height:3px;border-radius:2px;background:var(--y)}
+.pt-banner{margin:12px 14px 0;padding:10px 12px;border-radius:10px;background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.4);font-size:12px;color:#f3d77a;line-height:1.45}.pt-banner b{color:var(--y);display:block;font-size:14px}
+.pt-bal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 14px 0}.pt-bal div,.pt-stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.pt-bal span,.pt-stats span{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}.pt-bal b{font-size:17px;font-variant-numeric:tabular-nums}
+.bx-card .pt-bal{margin:8px 0 0}
+.pt-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.pt-stats div{background:var(--card-2);border:0}.pt-stats b{font-size:15px;font-variant-numeric:tabular-nums}
+b.up,.pt-pnl.up{color:var(--g)}b.dn,.pt-pnl.dn{color:var(--r)}
+.pt-set{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;margin:8px 14px 0}.bx-card .pt-set{margin:8px 0}
+.pt-set label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut)}
+.pt-set input,.bx-calc select,.bx-calc textarea{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);color:var(--tx);padding:0 10px;font:15px var(--font,system-ui);min-width:0;width:100%}
+.bx-calc textarea{height:auto;padding:8px 10px;font-size:14px;resize:vertical}.bx-calc label.w{grid-column:1/-1}
+.pt-set .bx-btn{height:42px;padding:0 12px;font-size:13px}
+.bx-btn.sm{height:34px;font-size:12px;margin-top:8px;width:100%}
+.pt-cool{margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:rgba(246,70,93,.1);border:1px solid rgba(246,70,93,.4);color:#f6a3ae;font-size:12px}
+.pt-open,.pt-hist,.pt-tags{list-style:none;margin:0;padding:0}
+.pt-pos{border-top:1px solid var(--line-soft);padding:10px 0}.pt-pos:first-child{border-top:0;padding-top:2px}
+.pt-pos-h{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.pt-pos-h b{font-size:15px}.pt-pos-h b small{color:var(--mut);font-weight:500;font-size:11px}
+.pt-pnl{margin-left:auto;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.pt-pos-g{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px;font-size:12px;color:var(--mut)}.pt-pos-g b{color:var(--tx);font-variant-numeric:tabular-nums}.pt-pos-g b.st{color:var(--amber)}.pt-pos-g b.tg{color:var(--y)}.pt-pos-g em{font-style:normal;font-size:10px}
+.pt-mgl{font-size:11px;color:var(--y);margin-top:4px}
+.pt-hist li{border-top:1px solid var(--line-soft);padding:8px 0}.pt-hist li>div{display:flex;align-items:center;gap:6px}.pt-hist li small{color:var(--mut);font-size:11px}
+.pt-why{display:block;margin-top:2px;line-height:1.4}
+.pt-mis{background:none;border:1px solid var(--line);color:var(--mut);border-radius:12px;font:600 11px var(--font,system-ui);padding:3px 9px;margin-top:5px;cursor:pointer}.pt-mis.on{color:var(--r);border-color:var(--r)}
+.pt-tags li{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-top:1px solid var(--line-soft)}.pt-h4{margin:12px 0 4px;font-size:13px;color:var(--mut)}
+.pt-learn summary{list-style:none;cursor:pointer}.pt-learn summary::-webkit-details-marker{display:none}.pt-learn summary h3{margin:0}.pt-learn summary h3::after{content:" ›";color:var(--y)}
+.pt-learn ul{margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.5;color:#c9ced6}.pt-learn li{margin:4px 0}
+.pt-past{font-size:12px;font-weight:650;color:var(--amber);margin:10px 0 0}
+.pt-ck{flex-direction:row!important;align-items:center!important;gap:8px!important;font-size:13px!important;color:var(--tx)!important;min-height:34px}.pt-ck input{width:18px;height:18px;accent-color:#f0b90b;flex:none}
+#pt-ticket{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#pt-ticket[hidden]{display:none}
+.pt-tk{width:min(560px,100%);max-height:94vh;overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+.pt-tk-h{display:flex;align-items:center;justify-content:space-between}.pt-tk-h b{font-size:16px}.pt-tk-h .sh-x{width:40px;height:40px;border:0;background:transparent;color:var(--tx);font-size:24px;cursor:pointer}
+.pt-tk-ban{margin:2px 0 8px;font-size:12px;color:var(--y)}
+.pt-tk-why{margin:0 0 10px;font-size:12px;color:#c9ced6;background:rgba(255,255,255,.04);border-radius:8px;padding:7px 9px;line-height:1.45}.pt-tk-why.warn{color:#f3d77a;background:rgba(240,185,11,.08)}
+.pt-seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.pt-seg2 button{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);color:var(--mut);font:700 14px var(--font,system-ui);cursor:pointer}
+.pt-seg2 button.on.l{background:var(--g);border-color:var(--g);color:#0b0e11}.pt-seg2 button.on.s{background:var(--r);border-color:var(--r);color:#fff}
+.pt-mg{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.pt-mg summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--tx)}.pt-mg .bx-calc{margin-top:8px}
+.pt-chk{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;padding:6px 10px}.pt-chk legend{font-size:12px;color:var(--y);padding:0 4px;font-weight:650}
+.pt-chk .pt-ck{display:flex;font-size:12.5px!important;min-height:32px}
+.pt-block li{color:var(--r)}
+.pt-tk-a{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:12px;position:sticky;bottom:-16px;background:var(--card);padding:8px 0}
+.bx-btn:disabled{opacity:.55;cursor:not-allowed}
+body.pt-tk-on{overflow:hidden}
+.bt-form{grid-template-columns:1fr 1fr}
+.bt-chart{position:relative;height:290px;margin:8px -14px 0}#bt-lc{position:absolute;inset:0}.bt-chart[hidden]{display:none}
+.bt-bar{font-size:12px;color:var(--mut);margin:8px 0 6px}.bt-bar b{color:var(--tx)}
+.bt-ctl{display:grid;grid-template-columns:1fr 1fr 64px 1.2fr;gap:6px}.bt-ctl .bx-btn{height:40px;font-size:13px;padding:0 4px}.bt-ctl select{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);color:var(--tx);font:14px var(--font,system-ui)}
+.bt-trade{width:100%;margin-top:8px}
+@media(min-width:821px){#pt-page{max-width:760px;width:100%;margin:0 auto}}
+
 </style></head><body>
 <div id="bx-top" role="banner"><div class="bx-r1"><span class="bx-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#181a20"/><path d="M5 18h5l3-8 5 14 3-9 2 3h4" fill="none" stroke="#f0b90b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Signal<em>Sutra</em></span></span><div id="bx-live" class="bx-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><span><b id="bx-live-t">Connecting</b> · <span id="bx-live-s">waiting for data</span></span></div></div>
 <label class="bx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bx-q" type="search" placeholder="Search coin, e.g. BTC" aria-label="Search markets" autocomplete="off" spellcheck="false"></label></div>
 <section id="bx-markets" aria-label="Markets">
-<div class="bx-tabs" role="tablist" aria-label="Market lists"><button type="button" role="tab" data-tab="all">All</button><button type="button" role="tab" data-tab="setups">Setups <small id="bx-n-setups"></small></button><button type="button" role="tab" data-tab="fav">Favorites <small id="bx-n-fav"></small></button></div>
-<div class="bx-sort" role="group" aria-label="Sort markets">Sort<button type="button" data-sort="vol">Volume</button><button type="button" data-sort="chg">24h change</button><button type="button" data-sort="score">Score</button></div>
+<div class="bx-mhead"><div><b>Setups</b> <small id="bx-n-setups"></small><span>coins in or near an entry zone</span></div><button type="button" class="bx-link" data-bxf="scanner">Scanner &amp; filters ›</button></div>
+<div class="bx-sort" role="group" aria-label="Sort setups">Sort<button type="button" data-sort="score">Score</button><button type="button" data-sort="vol">Volume</button><button type="button" data-sort="chg">24h change</button></div>
+<div class="bx-filt" role="group" aria-label="Filters"><button type="button" data-bxf="fav" aria-pressed="false">★ Favorites <small id="bx-n-fav"></small></button><button type="button" data-bxf="lowQ" aria-pressed="false">Show low quality <small id="bx-n-low"></small></button></div>
 <div class="bx-hdr" aria-hidden="true"><span></span><span>Pair / Vol</span><span>Last price</span><span>24h chg%</span></div>
 <div id="bx-list"><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div></div>
-<p class="bx-note" id="bx-note">Top 30 USDT pairs on Binance spot by 24h volume, plus PAXG. Score is a heuristic structure score (0-100), not a probability. Setups describe price structure, not a recommendation.</p>
+<p class="bx-note" id="bx-note">Only coins with a setup are listed (search finds any scanned pair). Scans the top 30 USDT pairs on Binance spot by 24h volume, plus PAXG. Targets are past chart levels; low quality = R:R after fees under 1.5 or a failed risk check. Score is a heuristic structure score (0-100), not a probability. Setups describe price structure, not a recommendation.</p>
 </section>
 <section id="bx-pair" aria-label="Pair details"></section>
 
@@ -625,7 +713,7 @@ body.bx footer.r3-foot{padding-bottom:20px;order:50}
 <div id="data-banner" class="banner" role="status" aria-live="polite" hidden></div>
 </nav>
 <div id="fs" role="dialog" aria-modal="true" aria-label="Full-screen chart"></div>
-<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sh-panel"><div class="sh-top"><b id="sheet-title">Setup</b><button class="sh-star" type="button" aria-pressed="false" aria-label="Add to watchlist"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button><button class="sh-x" type="button" aria-label="Close setup summary">×</button></div><div id="sheet-body"></div></div></div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sh-panel"><div class="sh-top"><b id="sheet-title">Setup</b><button class="sh-star" type="button" aria-pressed="false" aria-label="Add to watchlist"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button><button class="sh-x" type="button" aria-label="Close setup summary">×</button></div><p class="r5-old">Older fixed-% targets; main view uses chart-level targets.</p><div id="sheet-body"></div></div></div>
 
 <div id="status">Loading…</div>
 <div id="src">Source: Binance spot</div>
@@ -644,7 +732,7 @@ body.bx footer.r3-foot{padding-bottom:20px;order:50}
 <section class="board bear"><h2>Bearish <small id="nr"></small></h2><div class="list" id="bear"><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div></div></section>
 </main></details>
 <section id="setups" aria-labelledby="setups-heading">
-<div class="ss-head"><div class="ss-title"><h2 id="setups-heading">Setup Finder</h2><p>Live entry zones. Tap a setup for its chart and position size.</p></div>
+<div class="ss-head"><div class="ss-title"><h2 id="setups-heading">Setup Finder</h2><p>Live entry zones. Tap a setup for its chart and position size.</p><p class="r5-old">Older fixed-% targets; main view uses chart-level targets.</p></div>
 <div id="ss-live" class="ss-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><div><b id="ss-live-txt">Connecting</b><span id="ss-live-sub">waiting for the first scan</span></div></div></div>
 <div class="ss-watch" id="ss-watch" aria-label="Watchlist"></div>
 <div class="ss-bar"><div class="ss-filters" id="ss-filters" role="group" aria-label="Setup filters">
@@ -656,7 +744,7 @@ body.bx footer.r3-foot{padding-bottom:20px;order:50}
 <div class="ss-list" id="ss-list"><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div></div></div>
 </section>
 <section id="positions" aria-labelledby="position-heading">
-<div class="position-head"><h2 id="position-heading">Position Builder <small id="position-tf" style="color:var(--mut);font-weight:400;font-size:12px">1h</small></h2><p>Coins inside a valid zone right now. Informational only.</p><details class="pb-more"><summary>Details</summary><p>Coins where price is inside a valid order-block zone right now (one not yet closed through), so an entry is possible. No score filter. Fresh = price has not traded back into the zone since the move; retested = it has. Zones are dropped once a candle closes beyond the far edge. Age is candles since the displacement candle. Shows up to 6 per side, newest zone first. Informational only, not a recommendation. Each card also shows why it is listed (from the same zone data the card uses) and the candle close that would void the zone. The MTF chip counts on how many of the 3 timeframes the same rules currently find price inside a same-side zone; it reuses the same Binance prices, so it is a consistency check, not independent proof.</p></details></div>
+<div class="position-head"><h2 id="position-heading">Position Builder <small id="position-tf" style="color:var(--mut);font-weight:400;font-size:12px">1h</small></h2><p>Coins inside a valid zone right now. Informational only.</p><p class="r5-old">Older fixed-% targets; main view uses chart-level targets.</p><details class="pb-more"><summary>Details</summary><p>Coins where price is inside a valid order-block zone right now (one not yet closed through), so an entry is possible. No score filter. Fresh = price has not traded back into the zone since the move; retested = it has. Zones are dropped once a candle closes beyond the far edge. Age is candles since the displacement candle. Shows up to 6 per side, newest zone first. Informational only, not a recommendation. Each card also shows why it is listed (from the same zone data the card uses) and the candle close that would void the zone. The MTF chip counts on how many of the 3 timeframes the same rules currently find price inside a same-side zone; it reuses the same Binance prices, so it is a consistency check, not independent proof.</p></details></div>
 <div class="position-grid">
 <section class="position-side"><h3 class="position-long">Long zones <small id="position-long-count"></small></h3><div class="position-list" id="position-long"><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div><p class="sr-only">Loading market data…</p></div></section>
 <section class="position-side"><h3 class="position-short">Short zones <small id="position-short-count"></small></h3><div class="position-list" id="position-short"><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w35"></div><div class="skel-line w80"></div><div class="skel-line w60"></div></div><p class="sr-only">Loading market data…</p></div></section>
@@ -693,7 +781,13 @@ body.bx footer.r3-foot{padding-bottom:20px;order:50}
 <div id="chat-sug" role="group" aria-label="Suggested questions"></div>
 <form id="chat-form" autocomplete="off"><input id="chat-in" maxlength="300" placeholder="Ask about a coin or a term, e.g. BTC" aria-label="Your question"><button type="submit" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form></section>
 <div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<nav id="bx-nav" aria-label="Main"><button type="button" data-nav="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V6M17 16V9"/></svg>Markets</button><button type="button" data-nav="setups"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M4 15h16"/></svg>Setups</button><button type="button" data-nav="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>Ask</button></nav>
+<section id="pt-page" aria-label="Paper trading">
+<div class="pt-head"><h2>Paper</h2><div class="pt-tabs" role="tablist" aria-label="Paper sections"><button type="button" role="tab" data-pttab="live">Paper trades</button><button type="button" role="tab" data-pttab="bt">Backtest</button><button type="button" role="tab" data-pttab="rev">Review</button></div></div>
+<p class="pt-banner" role="note"><b>Paper trading: virtual money, no real orders.</b> Not connected to any exchange account. Practice only.</p>
+<div id="pt-live"></div><div id="pt-bt" hidden></div><div id="pt-rev" hidden></div>
+</section>
+<div id="pt-ticket" hidden role="dialog" aria-modal="true" aria-labelledby="pt-tk-title"></div>
+<nav id="bx-nav" aria-label="Main"><button type="button" data-nav="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V6M17 16V9"/></svg>Markets</button><button type="button" data-nav="paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>Paper</button><button type="button" data-nav="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>Ask</button></nav>
 <footer class="r3-foot">Educational tool. Not financial advice. · Data: Binance public market data (not affiliated) · <a href="privacy.html">Privacy</a> · Charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a></footer>
 <script>
 const HOSTS=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
@@ -2149,10 +2243,10 @@ r3ChatInit();
 const BX_KEY="signalsutra-r4-ui-v1";
 const BX_TFS=[["15m","15m"],["1h","1h"],["4h","4h"],["1d","1D"]];
 const BX_WS=["wss://data-stream.binance.vision/ws/","wss://stream.binance.com:9443/ws/"];
-const BX={st:{tab:"all",sort:"vol",dir:-1,tf:""},view:"markets",q:"",t24:{},t24At:0,t24Busy:false,sig:"",
+const BX={st:{tab:"all",sort:"score",dir:-1,tf:"",favOnly:false,lowQ:false,r5:1},view:"markets",q:"",t24:{},t24At:0,t24Busy:false,sig:"",
   pair:null,chart:null,cs:null,vs:null,lines:[],ws:null,wsHost:0,wsRetry:0,wsT:0,live:null,last:null,loadSeq:0,fitAll:false,lastRes:null,bandT:0};
 function bxLoad(){try{const s=JSON.parse(localStorage.getItem(BX_KEY)||"null");if(s&&typeof s==="object"){
-  if(["all","setups","fav"].includes(s.tab))BX.st.tab=s.tab;if(["vol","chg","score"].includes(s.sort))BX.st.sort=s.sort;if(s.dir===1||s.dir===-1)BX.st.dir=s.dir;
+  if(s.r5){if(["vol","chg","score"].includes(s.sort))BX.st.sort=s.sort;if(s.dir===1||s.dir===-1)BX.st.dir=s.dir;BX.st.favOnly=!!s.favOnly;BX.st.lowQ=!!s.lowQ}
   if(BX_TFS.some(t=>t[0]===s.tf))BX.st.tf=s.tf}}catch(e){}}
 function bxSave(){try{localStorage.setItem(BX_KEY,JSON.stringify(BX.st))}catch(e){}}
 // Public REST GET against the app's own Binance host list, without touching the scanner's host state.
@@ -2185,30 +2279,37 @@ function bxTagHTML(x){if(!x)return "";const l=x.side==="bull";
 function bxRenderMarkets(force){
   const box=$("bx-list");if(!box)return;
   const st=BX.st,set=bxSetups(),q=BX.q.trim().toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/USDT$/,"");
-  const sig=[results.length&&results[0]&&results[0].liveTime,updatedAt&&updatedAt.getTime(),BX.t24At,st.tab,st.sort,st.dir,q,R2.st.watch.join(","),Object.keys(set).map(k=>k+set[k].side+set[k].kind).join(","),dataTF].join("|");
+  const sig=[results.length&&results[0]&&results[0].liveTime,updatedAt&&updatedAt.getTime(),BX.t24At,st.sort,st.dir,st.favOnly,st.lowQ,q,R2.st.watch.join(","),Object.keys(set).map(k=>k+set[k].side+set[k].kind).join(","),dataTF,RK.btcAt,ptCost(),Object.keys(MTF.v).length].join("|");
   if(!force&&sig===BX.sig)return;BX.sig=sig;
-  document.querySelectorAll(".bx-tabs [data-tab]").forEach(b=>{const on=b.dataset.tab===st.tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
   document.querySelectorAll(".bx-sort [data-sort]").forEach(b=>{const on=b.dataset.sort===st.sort;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
     b.textContent={vol:"Volume",chg:"24h change",score:"Score"}[b.dataset.sort]+(on?(st.dir<0?" ↓":" ↑"):"")});
-  $("bx-n-setups").textContent=results.length?Object.keys(set).length:"";$("bx-n-fav").textContent=R2.st.watch.length||"";
-  if(!results.length){if(scanFailed)box.innerHTML=`<div class="bx-empty">Market data unavailable right now. Binance public data may be blocked on this network. The app retries automatically.</div>`;return}
-  let rows=results.slice();
-  if(st.tab==="setups")rows=rows.filter(r=>set[r.sym]);else if(st.tab==="fav")rows=rows.filter(r=>bxFav(r.sym));
-  if(q)rows=rows.filter(r=>r.sym.includes(q));
-  const key={vol:r=>{const t=BX.t24[r.sym];return t&&t.qv!=null?t.qv:-1},chg:r=>{const c=bxChg(r.sym);return c==null?-1e9:c},score:r=>Math.max(r.bull.score,r.bear.score)}[st.sort];
-  rows.sort((a,b)=>(key(a)-key(b))*st.dir||a.sym.localeCompare(b.sym));
-  if(!rows.length){box.innerHTML=`<div class="bx-empty">${q?"No scanned pair matches “"+esc(q)+"”. The app scans the top 30 USDT pairs by volume, plus PAXG.":st.tab==="fav"?"No favorites yet. Tap ☆ next to a pair to add it.":"No coins have an entry zone setup on "+esc(dataTF)+" right now."}</div>`;return}
-  box.innerHTML=rows.map(r=>{const t=BX.t24[r.sym],c=bxChg(r.sym),L=r2Live(r.sym),fav=bxFav(r.sym),sc=Math.max(r.bull.score,r.bear.score);
-    return `<div class="bx-row" role="button" tabindex="0" data-bxsym="${esc(r.sym)}" aria-label="Open ${esc(r.sym)}/USDT"><button type="button" class="bx-fav${fav?" on":""}" data-bxfav="${esc(r.sym)}" aria-pressed="${fav}" aria-label="${fav?"Remove "+esc(r.sym)+" from":"Add "+esc(r.sym)+" to"} favorites">${BX_STAR}</button><div class="bx-p"><b>${esc(r.sym)}<small> /USDT</small></b><div>Vol ${t?bxVol(t.qv):"…"}${bxTagHTML(set[r.sym])}</div></div><div class="bx-l"><b data-sspx="${esc(r.sym)}">${r2Px(L.p)}</b><small>Score ${sc}</small></div><div class="bx-c ${c==null?"na":c>=0?"up":"dn"}">${c==null?"n/a":(c>=0?"+":"")+c.toFixed(2)+"%"}</div></div>`}).join("");
+  document.querySelectorAll(".bx-filt [data-bxf]").forEach(b=>{const on=!!st[b.dataset.bxf];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  $("bx-n-fav").textContent=R2.st.watch.length||"";
+  if(!results.length){$("bx-n-setups").textContent="";if(scanFailed)box.innerHTML=`<div class="bx-empty">Market data unavailable right now. Binance public data may be blocked on this network. The app retries automatically.</div>`;return}
+  const info={};for(const k of Object.keys(set)){try{info[k]=wyRead(set[k])}catch(e){console.error("wy",e)}}
+  let rows=q?results.filter(r=>r.sym.includes(q)):results.filter(r=>info[r.sym]);
+  const nLow=q?0:rows.filter(r=>info[r.sym].low).length;
+  if(!q&&!st.lowQ)rows=rows.filter(r=>!info[r.sym].low);
+  if(st.favOnly)rows=rows.filter(r=>bxFav(r.sym));
+  $("bx-n-setups").textContent=Object.keys(info).length-nLow+(nLow?" (+"+nLow+" low)":"");$("bx-n-low").textContent=nLow||"";
+  const key={vol:r=>{const t=BX.t24[r.sym];return t&&t.qv!=null?t.qv:-1},chg:r=>{const c=bxChg(r.sym);return c==null?-1e9:c},score:r=>set[r.sym]?set[r.sym].score:Math.max(r.bull.score,r.bear.score)}[st.sort];
+  const lowOf=r=>info[r.sym]?(info[r.sym].low?1:0):2;
+  rows.sort((a,b)=>lowOf(a)-lowOf(b)||(key(a)-key(b))*st.dir||a.sym.localeCompare(b.sym));
+  if(!rows.length){box.innerHTML=`<div class="bx-empty">${q?"No scanned pair matches “"+esc(q)+"”. The app scans the top 30 USDT pairs by volume, plus PAXG.":st.favOnly?"None of your favorites has a setup right now.":"<b>No setups right now. Scanner checks again on next refresh.</b><br>No clear setup = no trade."+(nLow?" "+nLow+" low-quality setup"+(nLow>1?"s are":" is")+" hidden (tap Show low quality).":"")}</div>`;return}
+  box.innerHTML=rows.map(r=>{const t=BX.t24[r.sym],c=bxChg(r.sym),L=r2Live(r.sym),fav=bxFav(r.sym),I=info[r.sym],x=set[r.sym],sc=x?x.score:Math.max(r.bull.score,r.bear.score);
+    const sub=I?`<span class="bx-sum">${esc(I.why.summary)}</span>`:`<span class="bx-sum">No setup · Vol ${t?bxVol(t.qv):"…"}</span>`;
+    const tags=I?bxTagHTML(x)+`<span class="bx-tag st-${I.strength.level.toLowerCase()}">${I.strength.level}</span>`+(I.low?'<span class="bx-tag s">Low quality</span>':""):"";
+    return `<div class="bx-row" role="button" tabindex="0" data-bxsym="${esc(r.sym)}" aria-label="Open ${esc(r.sym)}/USDT"><button type="button" class="bx-fav${fav?" on":""}" data-bxfav="${esc(r.sym)}" aria-pressed="${fav}" aria-label="${fav?"Remove "+esc(r.sym)+" from":"Add "+esc(r.sym)+" to"} favorites">${BX_STAR}</button><div class="bx-p"><b>${esc(r.sym)}<small> /USDT</small></b><div>${tags||"Vol "+(t?bxVol(t.qv):"…")}</div>${sub}</div><div class="bx-l"><b data-sspx="${esc(r.sym)}">${r2Px(L.p)}</b><small>Score ${sc}</small></div><div class="bx-c ${c==null?"na":c>=0?"up":"dn"}">${c==null?"n/a":(c>=0?"+":"")+c.toFixed(2)+"%"}</div></div>`}).join("");
 }
 // ---- views ----
 function bxShow(v){
   if(v!=="pair"&&BX.pair)bxPairClose();
   BX.view=v;document.body.dataset.view=v;bxNav();
   if(v==="markets"){bxRenderMarkets(true);bxTicker()}
+  if(v==="paper")ptRender();
   window.scrollTo(0,0);
 }
-function bxNav(){document.querySelectorAll("#bx-nav [data-nav]").forEach(b=>{const k=b.dataset.nav,on=k==="ask"?!!R3.open:!R3.open&&(k===BX.view||(k==="markets"&&BX.view==="pair"));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+function bxNav(){document.querySelectorAll("#bx-nav [data-nav]").forEach(b=>{const k=b.dataset.nav,on=k==="ask"?!!R3.open:!R3.open&&(k===BX.view||(k==="markets"&&(BX.view==="pair"||BX.view==="setups")));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 // ---- pair screen ----
 function bxPairOpen(sym,push){
   if(!results.find(r=>r.sym===sym))return;
@@ -2216,7 +2317,7 @@ function bxPairOpen(sym,push){
   if(BX.pair&&BX.pair.sym!==sym)bxPairClose();
   const tf=BX.st.tf||(dataTF==="15m"?"15m":"1h");
   BX.pair={sym,tf,entry:"",entryLive:true,stop:"",stopKey:""};BX.fitAll=false;
-  BX.view="pair";document.body.dataset.view="pair";bxNav();
+  BX.view="pair";document.body.dataset.view="pair";bxNav();rkPairLoad(sym);
   if(push!==false){try{history.pushState({bx:"pair",sym},"")}catch(e){}}
   bxPairRender();window.scrollTo(0,0);bxTicker(true);
 }
@@ -2230,14 +2331,17 @@ function bxPairRender(){
   const P=BX.pair,el=$("bx-pair");if(!P||!el)return;const sym=P.sym,fav=bxFav(sym);
   el.innerHTML=`<div class="bxp-head"><button type="button" id="bxp-back" aria-label="Back to markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bxp-name">${esc(sym)}<small> /USDT</small><span>Binance spot · public data</span></div><button type="button" class="bx-fav bxp-fav${fav?" on":""}" data-bxfav="${esc(sym)}" aria-pressed="${fav}" aria-label="${fav?"Remove from":"Add to"} favorites">${BX_STAR}</button></div>
 <div class="bxp-top"><div><b class="bxp-big" id="bxp-px">${r2Px(r2Live(sym).p)}</b><div class="bxp-sub"><span id="bxp-chg"></span> · <span id="bxp-src">last refresh</span></div></div><div class="bxp-stats" id="bxp-stats"></div></div>
+<section class="bx-card ai-ins" id="bxp-ins" aria-label="Setup read"></section>
 <div class="bxp-tf" role="tablist" aria-label="Chart timeframe">${BX_TFS.map(([v,l])=>`<button type="button" role="tab" data-bxtf="${v}" class="${v===P.tf?"on":""}" aria-selected="${v===P.tf}">${l}</button>`).join("")}<button type="button" class="bxp-fit" id="bxp-fit" aria-pressed="false">Show all targets</button></div>
 <div class="bxp-chart"><div id="bx-lc" role="img" aria-label="${esc(sym)} candlestick chart with volume and setup levels"></div><div class="bx-band" id="bx-band" aria-hidden="true"></div><div class="bxp-msg" id="bxp-msg">Loading chart…</div></div>
 <div class="bxp-leg" id="bxp-leg"></div>
+<section class="bx-card" id="bxp-why" aria-label="Why this setup"></section>
+<section class="bx-card" id="bxp-risk" aria-label="Risk checks"></section>
 <section class="bx-card" id="bxp-setup" aria-labelledby="bxp-setup-h"></section>
 <section class="bx-card" aria-labelledby="bxp-calc-h"><h3 id="bxp-calc-h">Position size calculator <small>your numbers, this device only</small></h3>
 <div class="bx-calc"><label>Capital (USDT)<input id="bxc-capital" inputmode="decimal" autocomplete="off" placeholder="e.g. 1000" value="${esc(R2.st.calc.capital)}"></label><label>Risk per trade %<input id="bxc-risk" inputmode="decimal" autocomplete="off" value="${esc(R2.st.calc.riskPct)}"></label><label>Entry<input id="bxc-entry" inputmode="decimal" autocomplete="off"></label><label>Stop-loss<input id="bxc-stop" inputmode="decimal" autocomplete="off"></label><label>Leverage (optional)<input id="bxc-lev" inputmode="decimal" autocomplete="off" value="${esc(R2.st.calc.leverage)}"></label><label>&nbsp;<button type="button" class="bx-btn" id="bxc-reset">Reset to setup</button></label></div>
 <div id="bxc-out" aria-live="polite"></div><p class="bx-fine">${esc(R2_DISCLAIMER)} Sizes are arithmetic from your inputs; fees, slippage and funding are not included. Entry follows the live price until you edit it.</p></section>
-<div class="bx-acts"><button type="button" class="bx-btn pri" id="bxp-ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>Ask about ${esc(sym)}</button><button type="button" class="bx-btn" id="bxp-sheet">Full setup &amp; journal</button></div>`;
+<div class="bx-acts bx-acts1"><button type="button" class="bx-btn" id="bxp-sheet">Older setup sheet &amp; journal</button></div>`;
   bxPairStats();bxPairSetup(true);bxChartLoad();
 }
 function bxPairStats(){
@@ -2249,22 +2353,23 @@ function bxPairFav(){const b=document.querySelector(".bxp-fav");if(!b||!BX.pair)
 // Setup summary + calculator defaults, all from cardModel() (engine outputs copied, never recomputed).
 function bxPairSetup(full){
   const P=BX.pair;if(!P)return;const {x,r,m}=bxSetupFor(P.sym),el=$("bxp-setup");P.m=m&&m.zone?m:null;P.x=x;
+  P.wy=null;P.ta=null;if(x&&P.m){try{P.wy=wyRead(x);P.ta=P.wy.plan}catch(e){console.error("wy",e)}}
   const key=x?x.side+":"+x.o.time+":"+x.o.formationTime:"";
-  if(P.m&&P.m.stop&&(full||key!==P.stopKey)){P.stop=String(+P.m.stop.price.toPrecision(8));P.stopKey=key;const s=$("bxc-stop");if(s&&document.activeElement!==s)s.value=P.stop}
+  if(P.ta&&(full||key!==P.stopKey)){P.stop=String(+P.ta.stop.toPrecision(8));P.stopKey=key;const s=$("bxc-stop");if(s&&document.activeElement!==s)s.value=P.stop}
+  const mo=$("bxp-meter"),wasOpen=!!(mo&&mo.open);ptPairCards();if(wasOpen&&$("bxp-meter"))$("bxp-meter").open=true;
   if(!el)return;
-  if(!x||!r){el.innerHTML=`<h3 id="bxp-setup-h">Setup <small>${esc(dataTF)} scan</small></h3><p class="bx-fine" style="margin:0">No active entry zone setup for ${esc(P.sym)} on the ${esc(dataTF)} scan right now. Structure scores: bullish ${r?r.bull.score:"n/a"}, bearish ${r?r.bear.score:"n/a"} (heuristic, not probabilities). Change the scan timeframe under Setups, or check back after the next refresh.</p>`;bxChartLines();return}
+  if(!x||!r){el.innerHTML=`<h3 id="bxp-setup-h">Setup <small>${esc(dataTF)} scan</small></h3><p class="bx-fine" style="margin:0">No active entry zone setup for ${esc(P.sym)} on the ${esc(dataTF)} scan right now. Structure scores: bullish ${r?r.bull.score:"n/a"}, bearish ${r?r.bear.score:"n/a"} (heuristic, not probabilities). No clear setup = no trade.</p>`;bxChartLines();return}
   const long=x.side==="bull",L=r2Live(P.sym);
-  if(!P.m){el.innerHTML=`<h3 id="bxp-setup-h">Setup <small>${esc(dataTF)} scan</small></h3><p class="bx-fine" style="margin:0">${esc(m?explain(m).split("\n")[0]:"Setup levels are not available on the latest data.")}</p>`;bxChartLines();return}
-  const z=P.m.zone,stopPct=P.m.stop&&L.p?Math.abs(L.p-P.m.stop.price)/L.p*100:null;
-  el.innerHTML=`<h3 id="bxp-setup-h">${long?"Long":"Short"} setup <small>from the ${esc(dataTF)} scan · educational</small></h3>
-<div class="bx-chips"><span class="${long?"l":"s"}">${long?"Long setup":"Short setup"}</span><span>${z.state}</span><span class="${x.kind==="in"?"y":""}">${x.kind==="in"?"price in zone":x.dist.toFixed(1)+"% to zone"}</span><span>${esc(x.mtfTxt)}</span><span title="Heuristic structure score, not a probability">Score ${x.score}</span></div>
-<div class="bx-kv"><div class="w"><span>Entry zone</span><b>${fmt(z.low)} – ${fmt(z.high)}</b></div><div class="st"><span>Stop</span><b>${P.m.stop?fmt(P.m.stop.price):"n/a"}${stopPct!=null?` <em>${stopPct.toFixed(2)}% away</em>`:""}</b></div>${P.m.targets.map(t=>`<div class="tg"><span>Target ${t.n}</span><b>${fmt(t.price)}</b></div>`).join("")}<div class="w"><span>Cancels if</span><b style="font-size:13px;font-weight:550">${esc(P.m.invalidation||"n/a")}</b></div></div>
-<p class="bx-fine">Zone, stop and targets come from the scanner's rules on ${esc(dataTF)} candles and are drawn on the chart on every timeframe. Targets are fixed % steps from the zone middle, not predictions. Price structure only, not a recommendation.</p>`;
+  if(!P.m||!P.ta){el.innerHTML=`<h3 id="bxp-setup-h">Setup <small>${esc(dataTF)} scan</small></h3><p class="bx-fine" style="margin:0">${esc(m?explain(m).split("\n")[0]:"Setup levels are not available on the latest data.")}</p>`;bxChartLines();return}
+  const T=P.ta,stopPct=L.p?Math.abs(L.p-T.stop)/L.p*100:null;
+  el.innerHTML=`<h3 id="bxp-setup-h">${long?"Long":"Short"} setup levels <small>${esc(dataTF)} scan · chart-level targets</small></h3>
+<div class="bx-kv"><div class="w"><span>Entry zone (order block)</span><b>${fmt(T.zone.bot)} – ${fmt(T.zone.top)} <em>mid ${fmt(T.mid)}</em></b></div><div class="st w"><span>Stop · beyond zone ${long?"low":"high"} + ATR buffer</span><b>${fmt(T.stop)}${stopPct!=null?` <em>${stopPct.toFixed(2)}% from price</em>`:""}</b></div>${T.targets.map(t=>`<div class="tg"><span>T${t.n} · ${esc(t.src)}${t.mult?" "+t.mult+"×":""}</span><b>${fmt(t.price)} <em>${t.rr.toFixed(2)}R · ${t.rrNet.toFixed(2)}R after fees</em></b></div>`).join("")}<div class="w"><span>Cancels if</span><b style="font-size:13px;font-weight:550">${esc(P.m.invalidation||"n/a")}</b></div></div>
+<p class="bx-fine">Targets are the next unbroken swing / equal highs${long?"":" (lows for shorts)"} at least 0.5× ATR apart, topped up with ATR extensions. R:R = reward ÷ risk from the zone middle to the stop. Levels are from past prices, not predictions. Not a recommendation.</p>`;
   bxChartLines();
 }
 function bxCalc(){
   const P=BX.pair,out=$("bxc-out");if(!P||!out)return;
-  const tps=P.m?P.m.targets.map(t=>t.price):[];
+  const tps=P.ta?P.ta.targets.map(t=>t.price):[];
   const res=psCalc({capital:$("bxc-capital").value,riskPct:$("bxc-risk").value,entry:$("bxc-entry").value,stop:$("bxc-stop").value,leverage:$("bxc-lev").value||"1",targets:tps});
   if(!res.ok){out.innerHTML=`<div class="bx-err">${res.errors.map(esc).join("<br>")}</div>`;return}
   const t1=res.planTargets[0],o=(k,v,c)=>`<div${c?` class="${c}"`:""}><span>${k}</span><b>${v}</b></div>`;
@@ -2309,22 +2414,22 @@ async function bxChartLoad(){
   bxChartLines();bxWsStart();
 }
 // Levels pulled into the autoscale so the setup stays on screen: zone + stop + T1 (all targets when asked).
-function bxLevels(all){const m=BX.pair&&BX.pair.m;if(!m)return [];const a=[m.zone.low,m.zone.high];if(m.stop)a.push(m.stop.price);
-  m.targets.forEach((t,i)=>{if(all||i===0)a.push(t.price)});return a.filter(v=>Number.isFinite(v)&&v>0)}
+function bxLevels(all){const T=BX.pair&&BX.pair.ta;if(!T)return [];const a=[T.zone.bot,T.zone.top,T.stop];
+  T.targets.forEach((t,i)=>{if(all||i===0)a.push(t.price)});return a.filter(v=>Number.isFinite(v)&&v>0)}
 function bxChartLines(){
   const P=BX.pair,leg=$("bxp-leg");if(!P)return;
   if(BX.cs){for(const l of BX.lines){try{BX.cs.removePriceLine(l)}catch(e){}}BX.lines=[]}
-  const m=P.m;
-  if(leg)leg.innerHTML=m?`<span><i style="background:${P.x.side==="bull"?"#0ecb81":"#f6465d"}"></i>Entry zone</span><span><i style="background:#f5a04a"></i>Stop</span><span><i style="background:#f0b90b"></i>Targets T1–T${m.targets.length}</span><span>from the ${esc(dataTF)} scan</span>`:`<span>No setup levels to draw for ${esc(P.sym)} on the ${esc(dataTF)} scan.</span>`;
+  const m=P.m&&P.ta?P.ta:null;
+  if(leg)leg.innerHTML=m?`<span><i style="background:${P.x.side==="bull"?"#0ecb81":"#f6465d"}"></i>Entry zone</span><span><i style="background:#f5a04a"></i>Stop</span><span><i style="background:#f0b90b"></i>T1–T${m.targets.length} chart levels</span><span>from the ${esc(dataTF)} scan</span>`:`<span>No setup levels to draw for ${esc(P.sym)} on the ${esc(dataTF)} scan.</span>`;
   if(BX.cs&&m){const add=(price,color,title,style,w)=>{if(Number.isFinite(price)&&price>0)BX.lines.push(BX.cs.createPriceLine({price,color,lineWidth:w||1,lineStyle:style,axisLabelVisible:true,title}))};
-    const zc=P.x.side==="bull"?"#0ecb81":"#f6465d";add(m.zone.high,zc,"Entry zone",0,1);add(m.zone.low,zc,"Entry zone",0,1);
-    if(m.stop)add(m.stop.price,"#f5a04a","Stop",2,2);m.targets.forEach(t=>add(t.price,"#f0b90b","T"+t.n,2,1));
+    const zc=P.x.side==="bull"?"#0ecb81":"#f6465d";add(m.zone.top,zc,"Entry zone",0,1);add(m.zone.bot,zc,"Entry zone",0,1);
+    add(m.stop,"#f5a04a","Stop",2,2);m.targets.forEach(t=>add(t.price,"#f0b90b","T"+t.n+" "+taShort(t.src),2,1));
     try{BX.cs.applyOptions({})}catch(e){}}
   bxBand();
 }
 function bxBand(){
   const b=$("bx-band"),P=BX.pair;if(!b)return;
-  if(!BX.cs||!P||!P.m){b.style.display="none";return}
+  if(!BX.cs||!P||!P.m||!P.ta){b.style.display="none";return}
   const y1=BX.cs.priceToCoordinate(P.m.zone.high),y2=BX.cs.priceToCoordinate(P.m.zone.low);
   if(y1==null||y2==null){b.style.display="none";return}
   const top=Math.min(y1,y2),h=Math.max(2,Math.abs(y2-y1));b.className="bx-band "+(P.x.side==="bull"?"l":"s");b.style.display="block";b.style.top=top+"px";b.style.height=h+"px";
@@ -2364,7 +2469,7 @@ function bxInit(){
   bxLoad();document.body.classList.add("bx");document.body.dataset.view="markets";
   const q=$("bx-q");q.addEventListener("input",()=>{BX.q=q.value;if(BX.view!=="markets")bxShow("markets");bxRenderMarkets(true)});
   $("bx-markets").addEventListener("click",e=>{
-    const t=e.target.closest("[data-tab]");if(t){BX.st.tab=t.dataset.tab;bxSave();bxRenderMarkets(true);return}
+    const fb=e.target.closest("[data-bxf]");if(fb){const k=fb.dataset.bxf;if(k==="scanner"){bxShow("setups");return}BX.st[k]=!BX.st[k];bxSave();bxRenderMarkets(true);return}
     const s=e.target.closest("[data-sort]");if(s){if(BX.st.sort===s.dataset.sort)BX.st.dir=-BX.st.dir;else{BX.st.sort=s.dataset.sort;BX.st.dir=-1}bxSave();bxRenderMarkets(true);return}
     const f=e.target.closest("[data-bxfav]");if(f){e.stopPropagation();bxToggleFav(f.dataset.bxfav);return}
     const r=e.target.closest("[data-bxsym]");if(r)bxPairOpen(r.dataset.bxsym)});
@@ -2377,7 +2482,8 @@ function bxInit(){
       pair.querySelectorAll("[data-bxtf]").forEach(b=>{const on=b.dataset.bxtf===P.tf;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});bxChartLoad();return}
     if(e.target.closest("#bxp-fit")){BX.fitAll=!BX.fitAll;const b=$("bxp-fit");b.textContent=BX.fitAll?"Fit to price":"Show all targets";b.setAttribute("aria-pressed",BX.fitAll);
       if(BX.chart){try{BX.chart.priceScale("right").applyOptions({autoScale:true})}catch(_){}}setTimeout(bxBand,60);return}
-    if(e.target.closest("#bxc-reset")){P.entryLive=true;P.stop=P.m&&P.m.stop?String(+P.m.stop.price.toPrecision(8)):"";$("bxc-stop").value=P.stop;bxCalcSync();return}
+    if(e.target.closest("#bxp-paper")){ptTicketFromPair();return}
+    if(e.target.closest("#bxc-reset")){P.entryLive=true;P.stop=P.ta?String(+P.ta.stop.toPrecision(8)):"";$("bxc-stop").value=P.stop;bxCalcSync();return}
     if(e.target.closest("#bxp-ask")){r3Toggle(true);const i=$("chat-in");if(i)i.value=P.sym+" setup";bxNav();return}
     if(e.target.closest("#bxp-sheet")){const x=P.x;if(x)r2Open(x.sym,x.side,x.o.time,x.o.formationTime);else{const r=results.find(z=>z.sym===P.sym);if(r)r2Open(r.sym,r.bull.score>=r.bear.score?"bull":"bear",null,null)}}
   });
@@ -2395,5 +2501,535 @@ function bxInit(){
     if(BX.view==="pair")bxShow("markets")});
   bxRenderMarkets(true);bxNav();setInterval(bxTick,1000);
 }
+// ---- Release 5: chart-level targets (ta*), risk checks (rk*), setup read (wy*), paper trading (pt*), backtest (bt*) ----
+// New code only. Engine outputs (analyse, planCore, positionCandidates, zoneProx) are CALLED read-only and never changed.
+// Paper trading and backtests use virtual money only: no exchange account, no API keys, no order code.
+const TA_EXT=[2,3,4.5,6,7.5,9],TA_MIN_RR=1.5,RK_DEF_FEE=0.1,RK_DEF_SLIP=0.05;
+// Unbroken past-price levels in the trade direction: swing highs / equal highs for longs, lows for shorts.
+function taLevels(r,side){
+  const out=[];if(!r)return out;const add=(p,src,eq,sw)=>{if(!sw&&Number.isFinite(p)&&p>0)out.push({p,src,eq:!!eq})};
+  if(side==="bull"){for(const x of r.eqH||[])add(x.p,"equal highs",1,x.sw);for(const x of (r.lv&&r.lv.hi)||[])add(x.p,"swing high",0,x.sw)}
+  else{for(const x of r.eqL||[])add(x.p,"equal lows",1,x.sw);for(const x of (r.lv&&r.lv.lo)||[])add(x.p,"swing low",0,x.sw)}
+  return out;
+}
+// T1-T3 = next real chart levels beyond the zone middle (at least 0.5 ATR from it and from each other),
+// topped up with ATR extensions. R:R = reward / risk from the zone middle to the stop; rrNet deducts round-trip cost.
+function taPlanCore(inp){
+  inp=inp||{};const long=inp.side!=="bear",z=inp.zone,stop=inp.stop,a=Number.isFinite(inp.atr)&&inp.atr>0?inp.atr:0,cost=Number.isFinite(inp.costPct)&&inp.costPct>0?inp.costPct:0;
+  if(!z||!Number.isFinite(z.top)||!Number.isFinite(z.bot)||z.top<z.bot||!Number.isFinite(stop))return null;
+  const k=long?1:-1,mid=(z.top+z.bot)/2,risk=(mid-stop)*k;if(!(risk>0))return null;
+  const gap=0.5*a,edge=long?z.top:z.bot,tol=Math.max(gap,mid*1e-9);
+  const lv=(inp.levels||[]).filter(x=>x&&Number.isFinite(x.p)&&x.p>0&&(x.p-mid)*k>=gap&&(x.p-edge)*k>0).sort((x,y)=>(x.p-y.p)*k||(y.eq?1:0)-(x.eq?1:0));
+  const tg=[];let last=mid;
+  for(const x of lv){if(tg.length>=3)break;if(tg.length&&Math.abs(x.p-last)<tol)continue;tg.push({price:x.p,src:x.src,kind:"level"});last=x.p}
+  if(a)for(const m of TA_EXT){if(tg.length>=3)break;const p=mid+k*m*a;if(p>0&&(p-last)*k>=tol){tg.push({price:p,src:"ATR extension",mult:m,kind:"atr"});last=p}}
+  const c=mid*cost/100;
+  const targets=tg.map((t,i)=>{const rew=(t.price-mid)*k;return {n:i+1,price:t.price,src:t.src,mult:t.mult||null,kind:t.kind,rr:rew/risk,rrNet:(rew-c)/(risk+c)}});
+  const t1=targets[0]||null;
+  return {side:long?"bull":"bear",mid,stop,risk,zone:{top:z.top,bot:z.bot},atr:a||null,costPct:cost,targets,rr1:t1?t1.rr:null,rrNet1:t1?t1.rrNet:null,lowRR:!t1||t1.rrNet<TA_MIN_RR};
+}
+// Stop = the engine's own stop (planCore: zone edge + max(0.3% price, 0.5 ATR)); targets from taPlanCore.
+function taPlan(r,side,zone,costPct){
+  if(!r)return null;zone=zone||(r[side]&&r[side].ob);if(!zone)return null;
+  let pc=null;try{pc=planCore(r,side,zone)}catch(e){return null}if(!pc||!pc.zone||!Number.isFinite(pc.slp))return null;
+  return taPlanCore({side,zone:pc.zone,stop:pc.slp,atr:r.atr,levels:taLevels(r,side),costPct:costPct==null?2*(RK_DEF_FEE+RK_DEF_SLIP):costPct});
+}
+function taShort(src){return src==="ATR extension"?"ATR ext":src}
+// ---- risk checks (pure; inputs gathered from free public Binance endpoints, each may be missing) ----
+function rkEma(v,n){if(!Array.isArray(v)||v.length<n)return null;const k=2/(n+1);let e=v.slice(0,n).reduce((a,b)=>a+b,0)/n;for(let i=n;i<v.length;i++)e=v[i]*k+e*(1-k);return e}
+function rkTrend(closes){
+  if(!Array.isArray(closes)||closes.length<60)return null;const p=closes[closes.length-1],e50=rkEma(closes,50),e200=rkEma(closes,200);let dir="mixed";
+  if(e200!=null){if(p>e50&&e50>e200)dir="up";else if(p<e50&&e50<e200)dir="down"}else if(p>e50*1.005)dir="up";else if(p<e50*0.995)dir="down";
+  return {dir,p,e50,e200};
+}
+function rkRoundNear(p){if(!(p>0))return false;const step=Math.pow(10,Math.floor(Math.log10(p)))/10,n=Math.round(p/step)*step;return Math.abs(p-n)/p<0.002}
+const RK_ATR_HI={"5m":1,"15m":1.6,"1h":3,"4h":6,"1d":12};
+function rkUsd(v){return !Number.isFinite(v)?"n/a":v>=1e9?"$"+(v/1e9).toFixed(1)+"B":v>=1e6?"$"+(v/1e6).toFixed(1)+"M":v>=1e3?"$"+(v/1e3).toFixed(0)+"K":"$"+v.toFixed(0)}
+function rkChecks(x){
+  x=x||{};const out=[],long=x.side!=="bear",dirW=long?"long":"short",add=(id,label,st,why)=>out.push({id,label,st,why}),P=x.plan,atr=Number.isFinite(x.atr)&&x.atr>0?x.atr:null;
+  // 1 market regime
+  if(x.sym==="BTC")add("regime","Market (BTC)","na","This is BTC itself; see the higher-timeframe check.");
+  else if(!x.btc||!x.btc.h1||!x.btc.h4)add("regime","Market (BTC)","na","BTC trend unavailable right now.");
+  else{const ag=long?"down":"up",a=x.btc.h1.dir===ag,b=x.btc.h4.dir===ag;
+    if(a&&b)add("regime","Market (BTC)","caution","BTC is trending "+ag+" on 1h and 4h; alt "+dirW+"s often struggle then.");
+    else if(a||b)add("regime","Market (BTC)","pass","BTC is "+ag+" on "+(a?"1h":"4h")+" only; mixed backdrop.");
+    else add("regime","Market (BTC)","pass","BTC is not trending against this "+dirW+" (1h "+x.btc.h1.dir+", 4h "+x.btc.h4.dir+").")}
+  // 2 higher-timeframe trend for the coin
+  if(!x.htf||(!x.htf.h4&&!x.htf.d1))add("htf","Higher-timeframe trend","na","4h / 1D trend unavailable right now.");
+  else{const ag=long?"down":"up",bad=[["4h",x.htf.h4],["1D",x.htf.d1]].filter(t=>t[1]&&t[1].dir===ag).map(t=>t[0]),ok=[["4h",x.htf.h4],["1D",x.htf.d1]].filter(t=>t[1]&&t[1].dir===(long?"up":"down")).map(t=>t[0]);
+    if(bad.length)add("htf","Higher-timeframe trend","caution","Against the "+bad.join(" and ")+" trend (price vs EMA50/200).");
+    else add("htf","Higher-timeframe trend","pass",ok.length?"Agrees with the "+ok.join(" and ")+" trend.":"4h / 1D trend is mixed, not against it.")}
+  // 3 fees + slippage
+  if(!P||P.rrNet1==null)add("fees","R:R after fees","fail","No target found beyond the zone.");
+  else{const t=P.rrNet1,why="T1 "+P.rr1.toFixed(2)+"R before, "+t.toFixed(2)+"R after est. "+P.costPct.toFixed(2)+"% round-trip fees + slippage.";
+    add("fees","R:R after fees",t>=TA_MIN_RR?"pass":t>=1?"caution":"fail",why)}
+  // 4 spread and depth
+  const d=x.depth;
+  if(!d||!(d.bid>0)||!(d.ask>0))add("depth","Spread & depth","na","Order book unavailable right now.");
+  else{const sp=(d.ask-d.bid)/((d.ask+d.bid)/2)*100,dep=long?d.askDepth:d.bidDepth,pv=x.posValue;
+    if(sp>0.5)add("depth","Spread & depth","fail","Spread "+sp.toFixed(2)+"% is wide; entries cost more.");
+    else if(sp>0.15)add("depth","Spread & depth","caution","Spread "+sp.toFixed(2)+"% is above 0.15%.");
+    else if(Number.isFinite(pv)&&Number.isFinite(dep)&&pv>0.25*dep)add("depth","Spread & depth","caution","Thin book: "+rkUsd(dep)+" within 1% vs planned "+rkUsd(pv)+".");
+    else add("depth","Spread & depth","pass","Spread "+sp.toFixed(3)+"%, "+(Number.isFinite(dep)?rkUsd(dep):"n/a")+" within 1%.")}
+  // 5 volume
+  if(!Number.isFinite(x.vol24))add("vol","Volume","na","24h volume unavailable.");
+  else if(x.vol24<1e6)add("vol","Volume","fail","Very low liquidity: "+rkUsd(x.vol24)+" in 24h.");
+  else if(x.vol24<5e6)add("vol","Volume","caution","Low liquidity: "+rkUsd(x.vol24)+" in 24h.");
+  else if(Number.isFinite(x.volAvg)&&x.volAvg>0&&x.vol24<0.5*x.volAvg)add("vol","Volume","caution","Quieter than usual: "+(x.vol24/x.volAvg).toFixed(1)+"× the 30-day average.");
+  else add("vol","Volume","pass",rkUsd(x.vol24)+" in 24h"+(Number.isFinite(x.volAvg)&&x.volAvg>0?" ("+(x.vol24/x.volAvg).toFixed(1)+"× 30-day avg).":"."));
+  // 6 volatility
+  if(!atr||!(x.price>0))add("atr","Volatility","na","ATR unavailable.");
+  else{const ap=atr/x.price*100,hi=RK_ATR_HI[x.tf]||3,t1=P&&P.targets[0],far=t1?Math.abs(t1.price-P.mid)/atr:null;
+    if(ap>hi)add("atr","Volatility","caution","Wide swings (ATR "+ap.toFixed(2)+"% per candle): wider stop, smaller size.");
+    else if(far!=null&&far>15)add("atr","Volatility","caution","T1 is "+far.toFixed(0)+"× ATR away; may take long to reach or not at all.");
+    else if(ap<hi*0.08)add("atr","Volatility","caution","Very quiet (ATR "+ap.toFixed(2)+"%); targets may not be reached.");
+    else add("atr","Volatility","pass","ATR "+ap.toFixed(2)+"% per candle, normal for "+(x.tf||"this timeframe")+".")}
+  // 7 futures crowding
+  if(!x.fund||!Number.isFinite(x.fund.rate))add("fund","Futures crowding","na","Futures funding unavailable (no perpetual or blocked).");
+  else{const f=x.fund.rate,fp=(f*100).toFixed(4)+"%",oi=Number.isFinite(x.fund.oiUsd)?", open interest "+rkUsd(x.fund.oiUsd):"";
+    if(long&&f>=0.0005)add("fund","Futures crowding","caution","Funding "+fp+": longs are crowded"+oi+".");
+    else if(!long&&f<=-0.0005)add("fund","Futures crowding","caution","Funding "+fp+": shorts are crowded"+oi+".");
+    else add("fund","Futures crowding","pass","Funding "+fp+", not crowded in this direction"+oi+".")}
+  // 8 data freshness
+  if(x.scanOk===false)add("fresh","Data freshness","fail","Latest refresh failed; prices may be old.");
+  else if(!Number.isFinite(x.ageMs))add("fresh","Data freshness","na","Data time unknown.");
+  else if(x.ageMs>600000)add("fresh","Data freshness","fail","Data is "+Math.round(x.ageMs/60000)+" min old.");
+  else if(x.ageMs>180000)add("fresh","Data freshness","caution","Data is "+Math.round(x.ageMs/60000)+" min old.");
+  else add("fresh","Data freshness","pass","Data is "+Math.max(0,Math.round(x.ageMs/1000))+"s old.");
+  // 9 listing age
+  if(!Number.isFinite(x.days))add("age","History","na","Listing age unknown.");
+  else if(x.days<90)add("age","History","caution","Only "+x.days+" days of daily history; new listings move erratically.");
+  else add("age","History","pass",(x.days>=250?"250+":x.days)+" days of daily history.");
+  // 10 stop placement
+  if(!P||!atr)add("stop","Stop placement","na","Stop or ATR unavailable.");
+  else{const dist=Math.abs(P.mid-P.stop)/atr,mag=(x.pools||[]).find(p=>Number.isFinite(p)&&Math.abs(p-P.stop)<0.3*atr);
+    if(dist<1)add("stop","Stop placement","caution","Stop is only "+dist.toFixed(2)+"× ATR from the zone middle: inside normal noise.");
+    else if(mag!=null)add("stop","Stop placement","caution","Stop sits next to equal "+(long?"lows":"highs")+" at "+fmt(mag)+"; stops cluster there.");
+    else if(rkRoundNear(P.stop))add("stop","Stop placement","caution","Stop is at a round number; those often get swept.");
+    else add("stop","Stop placement","pass","Beyond the zone "+(long?"low":"high")+" + ATR buffer ("+dist.toFixed(1)+"× ATR from zone middle).")}
+  return out;
+}
+function rkCount(ch){const c={pass:0,caution:0,fail:0,na:0};for(const x of ch||[])c[x.st]=(c[x.st]||0)+1;return c}
+// ---- setup strength + plain-English read (deterministic, from chart data only) ----
+function wyStrength(x){
+  x=x||{};const parts=[];let pts=0;const add=(lbl,v)=>{parts.push({lbl,v});pts+=v};
+  const s=Number.isFinite(x.score)?x.score:0;add("Structure score "+s+(s>=70?" (high)":s>=50?" (medium)":" (low)"),s>=70?2:s>=50?1:0);
+  const m=x.mtf;if(m&&m.known===3)add("MTF "+m.aligned+"/3 timeframes in zone",m.aligned>=3?2:m.aligned>=2?1:0);else add("MTF not fully known",0);
+  const rr=x.rrNet1;add(rr==null?"No target":"R:R after fees "+rr.toFixed(2),rr==null?0:rr>=2.5?2:rr>=TA_MIN_RR?1:0);
+  add(x.tapped?"Zone already retested":"Fresh zone (not retested)",x.tapped?0:1);
+  const c=rkCount(x.checks);if(c.fail)add(c.fail+" risk check"+(c.fail>1?"s":"")+" failed",-2*c.fail);if(c.caution>=2)add(c.caution+" cautions",-Math.floor(c.caution/2));
+  const level=c.fail?(pts>=5?"Medium":"Weak"):pts>=5?"Strong":pts>=3?"Medium":"Weak";
+  return {level,pts,max:7,parts};
+}
+function wyExplain(x){
+  x=x||{};const long=x.side!=="bear",P=x.plan,z=x.zone,tf=x.tf||"scan",b=[];
+  const where=x.kind==="in"?"price in zone":Number.isFinite(x.dist)?x.dist.toFixed(1)+"% away":"near zone";
+  if(z)b.push((long?"Bullish":"Bearish")+" order-block zone "+fmt(z.bot)+"–"+fmt(z.top)+" on "+tf+", "+where+(Number.isFinite(x.age)?", formed "+x.age+" candles ago":"")+".");
+  const st=[x.bos?"Move broke a prior swing (BOS)":"No clear break of structure",x.tapped?"zone already retested":"zone still fresh"];
+  const m=x.mtf;if(m&&m.known===3)st.push(m.aligned+"/3 timeframes in zone");
+  if(x.htf&&(x.htf.h4||x.htf.d1)){const t=[["4h",x.htf.h4],["1D",x.htf.d1]].filter(q=>q[1]).map(q=>q[0]+" "+q[1].dir);st.push("trend "+t.join(", "))}
+  b.push(st.join("; ")+".");
+  if(P){const t=P.targets.map(t=>"T"+t.n+" "+fmt(t.price)+" "+taShort(t.src)+" ("+t.rrNet.toFixed(1)+"R)");
+    b.push("Stop "+fmt(P.stop)+": beyond zone "+(long?"low":"high")+" + ATR buffer."+(t.length?" "+t.join(", ")+" after fees.":""))}
+  const ctx=[];if(Number.isFinite(x.chg24))ctx.push("24h "+(x.chg24>=0?"+":"")+x.chg24.toFixed(1)+"%");if(Number.isFinite(x.volRatio))ctx.push("volume "+x.volRatio.toFixed(1)+"× usual");
+  if(Number.isFinite(x.atrPct))ctx.push("ATR "+x.atrPct.toFixed(2)+"%");if(ctx.length)b.push(ctx.join(", ")+".");
+  const bad=(x.checks||[]).filter(c=>c.st==="fail").concat((x.checks||[]).filter(c=>c.st==="caution"));
+  let risk=P&&P.lowRR?"Low R:R: T1 is close compared with the stop.":bad.length?bad[0].why:z?"Setup is void if a "+tf+" candle closes "+(long?"below "+fmt(z.bot):"above "+fmt(z.top))+".":"";
+  if(P&&P.lowRR&&bad.length)risk+=" Also: "+bad[0].label.toLowerCase()+".";
+  b.push("Main risk: "+risk);
+  const t1=P&&P.targets[0];
+  const summary=[(long?"Long":"Short")+" zone, "+where,t1?"T1 "+taShort(t1.src)+" "+t1.rrNet.toFixed(1)+"R":"no target",P&&P.lowRR?"Low R:R":bad.length?bad[0].label:null].filter(Boolean).join(" · ");
+  return {bullets:b.slice(0,5),summary,risk};
+}
+// ---- paper / replay fill maths (pure) ----
+function ptDir(p){return p&&p.side==="short"?-1:1}
+function ptPnl(p,price){const k=ptDir(p),risk=Math.abs(p.entry-p.stop),move=(price-p.entry)*k;return {pnl:move*p.qty,r:risk>0?move/risk:null}}
+// Live: last price at or beyond the stop / target closes at that level.
+function ptHitPrice(p,price){if(!Number.isFinite(price))return null;const k=ptDir(p);
+  if((price-p.stop)*k<=0)return {reason:"stop",exit:p.stop};if((price-p.target)*k>=0)return {reason:"target",exit:p.target};return null}
+function ptFillPrice(o,price){if(!Number.isFinite(price))return false;return o.trig==="above"?price>=o.entry:price<=o.entry}
+// Replay: a pending order fills when the candle trades through its price (at the open if it gaps past it).
+function ptFillBar(o,bar){if(!(bar.l<=o.entry&&bar.h>=o.entry)){if(o.trig==="above"&&bar.o>o.entry)return bar.o;if(o.trig!=="above"&&bar.o<o.entry)return bar.o;return null}
+  if(o.trig==="above"&&bar.o>o.entry)return bar.o;if(o.trig!=="above"&&bar.o<o.entry)return bar.o;return o.entry}
+// Replay exit by candle high/low. Stop and target inside one candle: the stop is assumed first (conservative).
+// A candle that opens past the stop exits at its open (gap), unless the position was filled in this same candle.
+function ptHitBar(p,bar,sameBar){const k=ptDir(p),hs=k>0?bar.l<=p.stop:bar.h>=p.stop,ht=k>0?bar.h>=p.target:bar.l<=p.target;
+  if(hs){const gap=!sameBar&&(k>0?bar.o<p.stop:bar.o>p.stop);return {reason:ht?"stop (stop and target in one candle: stop assumed first)":gap?"stop (gapped past stop)":"stop",exit:gap?bar.o:p.stop,both:ht}}
+  if(ht)return {reason:"target",exit:p.target,both:false};return null}
+// Trade management on one candle (mutates p, returns true when fully closed). Order: stop first; then T1
+// (optional scale-out, optional move stop to breakeven); then the final target; then the ATR trailing stop
+// moves for the NEXT candle only. Live prices use the same rules with a one-price candle.
+function ptLeg(p,qty,exit,reason){if(!(qty>0))return;p.legs=(p.legs||[]).concat([{qty,exit,reason}]);p.qty=Math.max(0,p.qty-qty);if(p.qty<1e-12)p.qty=0}
+function ptManageBar(p,bar,sameBar){
+  const k=ptDir(p),hs=k>0?bar.l<=p.stop:bar.h>=p.stop,ht=k>0?bar.h>=p.target:bar.l<=p.target,q0=p.qty0||p.qty;
+  const t1On=((p.scale||0)>0||p.be)&&!p.t1Done&&Number.isFinite(p.t1)&&(p.t1-p.entry)*k>0&&(p.target-p.t1)*k>0,ht1=t1On&&(k>0?bar.h>=p.t1:bar.l<=p.t1);
+  if(hs){const gap=!sameBar&&(k>0?bar.o<p.stop:bar.o>p.stop);ptLeg(p,p.qty,gap?bar.o:p.stop,(ht||ht1)?"stop (stop and target in one candle: stop assumed first)":gap?"stop (gapped past stop)":(p.stopTag||"stop"));return true}
+  if(ht1){if(p.scale>0)ptLeg(p,Math.min(p.qty,q0*p.scale),p.t1,"T1 scale-out "+Math.round(p.scale*100)+"%");p.t1Done=true;if(p.be&&(p.entry-p.stop)*k>0){p.stop=p.entry;p.stopTag="breakeven stop"}if(!(p.qty>0))return true}
+  if(ht){ptLeg(p,p.qty,p.target,"target");return true}
+  if(p.trail>0&&p.atr>0){const ns=k>0?bar.h-p.trail*p.atr:bar.l+p.trail*p.atr;if((ns-p.stop)*k>0){p.stop=ns;p.stopTag="trailing stop"}}
+  return false}
+// Result of a managed trade: legs summed, minus the estimated round-trip cost; R vs the initial planned risk.
+function ptFinal(p,costPct){const k=ptDir(p),q0=p.qty0||p.qty,legs=p.legs||[];let g=0;for(const l of legs)g+=(l.exit-p.entry)*k*l.qty;
+  const s0=Number.isFinite(p.stop0)?p.stop0:p.stop,fee=q0*p.entry*(costPct||0)/100,risk=q0*Math.abs(p.entry-s0),pnl=g-fee;
+  return {gross:g,fee,pnl,r:risk>0?pnl/risk:null,exit:legs.length?legs[legs.length-1].exit:null,reason:legs.map(l=>l.reason).join(" → ")}}
+// Open trade value now: realised legs + the rest at the current price.
+function ptOpenPnl(p,price){const k=ptDir(p),q0=p.qty0||p.qty,s0=Number.isFinite(p.stop0)?p.stop0:p.stop;let g=0;for(const l of p.legs||[])g+=(l.exit-p.entry)*k*l.qty;
+  if(Number.isFinite(price))g+=(price-p.entry)*k*p.qty;const risk=q0*Math.abs(p.entry-s0);return {pnl:g,r:risk>0?g/risk:null}}
+function ptStreak(h){let n=0;for(let i=(h||[]).length-1;i>=0;i--){if(Number.isFinite(h[i].r)&&h[i].r<0)n++;else break}return n}
+function ptStats(h){h=(h||[]).filter(t=>t&&Number.isFinite(t.r));let w=0,tp=0,tr=0,peak=0,cum=0,dd=0,best=null,worst=null;
+  for(const t of h){if(t.r>0)w++;tr+=t.r;if(Number.isFinite(t.pnl))tp+=t.pnl;cum+=t.r;peak=Math.max(peak,cum);dd=Math.max(dd,peak-cum);best=best==null?t.r:Math.max(best,t.r);worst=worst==null?t.r:Math.min(worst,t.r)}
+  const n=h.length;return {n,wins:w,losses:n-w,winRate:n?w/n:null,totalPnl:tp,totalR:tr,avgR:n?tr/n:null,maxDD:dd,best,worst}}
+// Journal review: expectancy in R and money, results by emotion tag and by setup source, mistakes.
+function ptReview(h){h=(h||[]).filter(t=>t&&Number.isFinite(t.r));const st=ptStats(h),grp=(f)=>{const m={};for(const t of h){const k=f(t)||"untagged";(m[k]=m[k]||{tag:k,n:0,totalR:0}).n++;m[k].totalR+=t.r}return Object.values(m).map(g=>Object.assign(g,{avgR:g.totalR/g.n})).sort((a,b)=>b.avgR-a.avgR||a.tag.localeCompare(b.tag))};
+  const wins=h.filter(t=>t.r>0),loss=h.filter(t=>t.r<=0),aw=wins.length?wins.reduce((s,t)=>s+t.r,0)/wins.length:0,al=loss.length?loss.reduce((s,t)=>s+t.r,0)/loss.length:0;
+  return {stats:st,avgWinR:wins.length?aw:null,avgLossR:loss.length?al:null,expectancyR:st.n?st.winRate*aw+(1-st.winRate)*al:null,expectancyUsd:st.n?st.totalPnl/st.n:null,
+    byEmotion:grp(t=>t.emo),bySetup:grp(t=>t.src==="setup"?"app setup":"manual"),mistakes:h.filter(t=>t.mistake).length,impulse:h.filter(t=>t.emo==="FOMO"||t.emo==="revenge").length}}
+const PT_MAX_OPEN=3,PT_DAY_LIMIT_R=3;
+// Position rules: max open, daily paper loss limit (in R), correlated same-side alt positions.
+function ptRules(book,inp){inp=inp||{};const block=[],warn=[],open=(book.open||[]),side=inp.side;
+  if(open.length>=PT_MAX_OPEN)block.push("Max "+PT_MAX_OPEN+" open paper positions. Close one first.");
+  if(inp.daily!==false){const dayR=(book.hist||[]).filter(t=>Number.isFinite(t.closedAt)&&t.closedAt>=inp.dayStart&&Number.isFinite(t.r)).reduce((s,t)=>s+t.r,0);
+    if(dayR<=-PT_DAY_LIMIT_R)block.push("Daily paper loss limit reached ("+dayR.toFixed(1)+"R today). New paper trades pause until tomorrow.")}
+  const same=open.filter(p=>p.side===side&&p.sym!==inp.sym&&p.sym!=="PAXG");
+  if(same.length&&inp.sym!=="PAXG")warn.push("You would hold "+(same.length+1)+" "+side+" positions. Most coins move with BTC, so this acts like one bigger bet.");
+  const ls=ptStreak(book.hist),last=(book.hist||[])[(book.hist||[]).length-1];
+  if(ls>=2)warn.push("Cooldown: "+ls+" losses in a row. Take a break before the next trade; tick the no-revenge box only if this is on your plan.");
+  if(open.some(p=>p.sym===inp.sym))warn.push("You already have a paper position on "+inp.sym+".");
+  return {block,warn,cooldown:ls>=2}}
+// ---- auto backtest of the app's own setups: analyse() on each historical window (read-only), entry at the bar close inside the zone ----
+function btInit(c,sym,opt){opt=opt||{};return {c,sym,i:Math.max(opt.from||0,120),win:opt.window||200,includeLow:!!opt.includeLow,cost:opt.costPct==null?2*(RK_DEF_FEE+RK_DEF_SLIP):opt.costPct,open:null,used:new Set(),trades:[],done:false}}
+function btClose(S,h,t){const p=S.open,k=ptDir(p),risk=Math.abs(p.entry-p.stop),costR=p.entry*S.cost/100/risk,r=(h.exit-p.entry)*k/risk-costR;
+  S.trades.push(Object.assign({},p,{exit:h.exit,closeT:t,reason:h.reason,r,closedAt:t}));S.open=null}
+function btStep(S,n){
+  for(let j=0;j<n&&S.i<S.c.length;j++,S.i++){const i=S.i,bar=S.c[i];
+    if(S.open){const h=ptHitBar(S.open,bar,false);if(h)btClose(S,h,bar.t);continue}
+    if(i>=S.c.length-1)continue;
+    let r;try{r=analyse(S.sym,null,S.c.slice(Math.max(0,i-S.win+1),i+1))}catch(e){continue}
+    let best=null;
+    for(const side of["bull","bear"]){const cand=positionCandidates(r,side).sort((a,b)=>a.distance-b.distance||b.o.formationTime-a.o.formationTime)[0];if(!cand)continue;
+      const key=side+":"+cand.o.time+":"+cand.o.formationTime;if(S.used.has(key))continue;S.used.add(key);
+      const tp=taPlan(r,side,cand.o,S.cost);if(!tp||!tp.targets.length||(tp.lowRR&&!S.includeLow))continue;
+      const k=side==="bull"?1:-1,entry=bar.c,t1=tp.targets[0];if((entry-tp.stop)*k<=0||(t1.price-entry)*k<=0)continue;
+      if(!best||r[side].score>best.score)best={side,score:r[side].score,tp,entry,t1}}
+    if(best)S.open={sym:S.sym,side:best.side==="bull"?"long":"short",entry:best.entry,stop:best.tp.stop,target:best.t1.price,tsrc:best.t1.src,qty:1,openT:bar.t,score:best.score,rrPlan:best.t1.rrNet,lowRR:best.tp.lowRR};
+  }
+  if(S.i>=S.c.length)S.done=true;return S;
+}
+function btRun(c,sym,opt){const S=btInit(c,sym,opt);while(!S.done)btStep(S,500);return {trades:S.trades,openAtEnd:S.open,stats:ptStats(S.trades)}}
+// ---- Release 5 UI: Paper page, ticket, replay, auto backtest, risk-check loaders (presentation + localStorage only) ----
+const PT_KEY="signalsutra-r5-paper-v1";
+const PT={st:{fee:"0.1",slip:"0.05",riskPct:"1",mg:{scale:"0",be:false,trail:"0"},live:{start:10000,open:[],hist:[]},bt:{start:10000,open:[],hist:[]}},tab:"live",tk:null,arm:{},lastPaint:0,seq:0};
+const RK={btc:null,btcAt:0,btcBusy:false,pair:{},busy:{}};
+const BT={sym:"BTC",tf:"1h",start:"",c:[],cur:0,i0:0,chart:null,cs:null,vs:null,lines:[],timer:0,speed:"2",msg:"",auto:null,run:null,inclLow:false,lastT:0};
+const PT_EMO=["calm","FOMO","fear","revenge"];
+const PT_CHECK=["This setup is on my plan","Risk is 1% of balance or less","Stop is where the idea is proven wrong","R:R after fees is 1.5 or more","Not against BTC / higher-timeframe trend (or I accept that risk)","Not a revenge trade"];
+function ptValid(p){return p&&typeof p.sym==="string"&&(p.side==="long"||p.side==="short")&&[p.entry,p.stop,p.target,p.qty].every(Number.isFinite)}
+function ptLoad(){try{const s=JSON.parse(localStorage.getItem(PT_KEY)||"null");if(!s||typeof s!=="object")return;
+  for(const k of["fee","slip","riskPct"])if(typeof s[k]==="string")PT.st[k]=s[k];
+  if(s.mg&&typeof s.mg==="object")PT.st.mg={scale:String(s.mg.scale??"0"),be:!!s.mg.be,trail:String(s.mg.trail??"0")};
+  for(const m of["live","bt"]){const b=s[m];if(b&&typeof b==="object")PT.st[m]={start:Number.isFinite(b.start)&&b.start>0?b.start:10000,open:Array.isArray(b.open)?b.open.filter(ptValid).slice(0,10):[],hist:Array.isArray(b.hist)?b.hist.filter(t=>t&&typeof t.sym==="string").slice(-500):[]}}}catch(e){}}
+function ptSave(){try{localStorage.setItem(PT_KEY,JSON.stringify(PT.st))}catch(e){}}
+function ptBook(m){return m==="bt"?PT.st.bt:PT.st.live}
+function ptCost(){const f=psNum(PT.st.fee),s=psNum(PT.st.slip);return 2*((f!=null&&f>=0&&f<5?f:RK_DEF_FEE)+(s!=null&&s>=0&&s<5?s:RK_DEF_SLIP))}
+function ptBal(b){return b.start+b.hist.reduce((s,t)=>s+(Number.isFinite(t.pnl)?t.pnl:0),0)}
+function ptReserved(b){return b.open.reduce((s,p)=>s+p.qty*p.entry,0)}
+function ptPrice(sym){if(BX.live&&BX.live.sym===sym&&Date.now()-BX.live.at<30000)return BX.live.p;if(!results.find(r=>r.sym===sym))return null;const p=r2Live(sym).p;return Number.isFinite(p)?p:null}
+function ptRiskPct(){const v=psNum(PT.st.riskPct);return v!=null&&v>0&&v<=100?v:1}
+function ptPlanValue(plan){if(!plan)return null;const q=ptBal(PT.st.live)*ptRiskPct()/100/plan.risk;return q*plan.mid}
+function ptMoney(v){return (v>=0?"+":"-")+"$"+r2Money(Math.abs(v))}
+function ptR(v){return v==null||!Number.isFinite(v)?"n/a":(v>=0?"+":"")+v.toFixed(2)+"R"}
+function ptCls(v){return !Number.isFinite(v)?"":v>0?"up":v<0?"dn":""}
+function ptWhen(t){return Number.isFinite(t)?new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"n/a"}
+function ptFinish(b,p,cost,t){const i=b.open.indexOf(p);if(i>=0)b.open.splice(i,1);const f=ptFinal(p,cost);b.hist.push(Object.assign({},p,f,{closedAt:t,cost}))}
+// ---- live paper positions: managed on every 1s tick from prices the app already has ----
+function ptTick(){
+  try{if(Date.now()-RK.btcAt>300000)rkBtcLoad();if(BX.pair)rkPairLoad(BX.pair.sym);
+    const b=PT.st.live,cost=ptCost();let ch=false;
+    for(const p of b.open.slice()){const px=ptPrice(p.sym);if(px==null)continue;
+      if(p.status==="pending"){if(!ptFillPrice(p,px))continue;p.status="open";p.filledAt=Date.now();ch=true}
+      const a=p.t1Done,s=p.stop;if(ptManageBar(p,{o:px,h:px,l:px,c:px},true)){ptFinish(b,p,cost,Date.now());ch=true}else if(a!==p.t1Done||s!==p.stop)ch=true}
+    if(ch)ptSave();
+    if(BX.view==="paper"&&PT.tab==="live"){if(ch)ptRender();else if(Date.now()-PT.lastPaint>2000){PT.lastPaint=Date.now();ptPaintOpen()}}
+    if(PT.tk)ptTkCalc();
+  }catch(e){console.error("pt",e)}
+}
+// ---- risk-check data (free public Binance endpoints; any failure leaves that check "unavailable") ----
+async function rkTry(f){try{return await f()}catch(e){return null}}
+async function rkK(sym,tf,n){const rows=await bxGet(`/api/v3/klines?symbol=${encodeURIComponent(sym)}USDT&interval=${tf}&limit=${n}`);const now=Date.now();return Array.isArray(rows)?rows.map(parseKline).filter(k=>k&&k.ct<now):[]}
+async function rkFapi(path){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch("https://fapi.binance.com"+path,{signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(to)}}
+async function rkBtcLoad(){if(RK.btcBusy)return;RK.btcBusy=true;RK.btcAt=Date.now();
+  try{const [a,b]=await Promise.all([rkTry(()=>rkK("BTC","1h",250)),rkTry(()=>rkK("BTC","4h",250))]);const h1=a&&a.length?rkTrend(a.map(k=>k.c)):null,h4=b&&b.length?rkTrend(b.map(k=>k.c)):null;RK.btc=h1&&h4?{h1,h4}:null}
+  finally{RK.btcBusy=false}}
+async function rkPairLoad(sym){
+  const o=RK.pair[sym];if(RK.busy[sym]||(o&&Date.now()-o.at<120000))return;RK.busy[sym]=true;
+  try{const [k4,kd,dp,fu,oi]=await Promise.all([rkTry(()=>rkK(sym,"4h",250)),rkTry(()=>rkK(sym,"1d",250)),rkTry(()=>bxGet(`/api/v3/depth?symbol=${encodeURIComponent(sym)}USDT&limit=100`)),rkTry(()=>rkFapi(`/fapi/v1/premiumIndex?symbol=${encodeURIComponent(sym)}USDT`)),rkTry(()=>rkFapi(`/fapi/v1/openInterest?symbol=${encodeURIComponent(sym)}USDT`))]);
+    const x={at:Date.now(),htf:null,depth:null,fund:null,volAvg:null,days:null};
+    const h4=k4&&k4.length?rkTrend(k4.map(k=>k.c)):null,d1=kd&&kd.length?rkTrend(kd.map(k=>k.c)):null;if(h4||d1)x.htf={h4,d1};
+    if(kd&&kd.length){x.days=kd.length;const q=kd.slice(-30).map(k=>k.q).filter(Number.isFinite);if(q.length)x.volAvg=q.reduce((a,b)=>a+b,0)/q.length}
+    if(dp&&Array.isArray(dp.bids)&&Array.isArray(dp.asks)&&dp.bids.length&&dp.asks.length){const bid=+dp.bids[0][0],ask=+dp.asks[0][0],mid=(bid+ask)/2;
+      if(bid>0&&ask>0)x.depth={bid,ask,bidDepth:dp.bids.filter(l=>+l[0]>=mid*0.99).reduce((s,l)=>s+l[0]*l[1],0),askDepth:dp.asks.filter(l=>+l[0]<=mid*1.01).reduce((s,l)=>s+l[0]*l[1],0)}}
+    if(fu&&Number.isFinite(+fu.lastFundingRate)&&fu.lastFundingRate!==""){x.fund={rate:+fu.lastFundingRate,oiUsd:oi&&Number.isFinite(+oi.openInterest)&&+fu.markPrice>0?oi.openInterest*fu.markPrice:null}}
+    RK.pair[sym]=x;
+  }finally{RK.busy[sym]=false}
+  if(BX.pair&&BX.pair.sym===sym)bxPairSetup(false);
+}
+function wyVolRatio(cl){if(!Array.isArray(cl)||cl.length<6)return null;const l=cl[cl.length-1],p=cl.slice(-21,-1).map(k=>k.v).filter(Number.isFinite);if(!p.length||!Number.isFinite(l.v))return null;const a=p.reduce((s,v)=>s+v,0)/p.length;return a>0?l.v/a:null}
+// Everything the new UI shows for one coin's setup, built from engine output + the TA layer + risk checks.
+function wyRead(x){
+  const sym=x.sym,r=x.r,side=x.side,long=side==="bull",plan=taPlan(r,side,x.o,ptCost()),t=BX.t24[sym],rk=RK.pair[sym]||{},m=MTF.v[mtfKey(sym,side)]||null,price=r2Live(sym).p;
+  const checks=rkChecks({sym,side,plan,price,atr:r.atr,tf:dataTF,btc:RK.btc,htf:rk.htf||null,depth:rk.depth||null,posValue:ptPlanValue(plan),vol24:t?t.qv:null,volAvg:rk.volAvg,fund:rk.fund||null,
+    ageMs:updatedAt?Date.now()-updatedAt.getTime():null,scanOk:!scanFailed,days:rk.days,pools:((long?r.eqL:r.eqH)||[]).map(q=>q.p)});
+  const why=wyExplain({sym,side,kind:x.kind,dist:x.dist,zone:x.o,tf:dataTF,bos:x.o.bos,tapped:x.o.tapped,age:x.o.age,mtf:m,htf:rk.htf||null,chg24:bxChg(sym),volRatio:wyVolRatio(r.closed),atrPct:r.atr&&price?r.atr/price*100:null,plan,checks});
+  const strength=wyStrength({score:x.score,mtf:m,rrNet1:plan?plan.rrNet1:null,tapped:x.o.tapped,checks}),c=rkCount(checks);
+  return {plan,checks,why,strength,low:!plan||plan.lowRR||c.fail>0,count:c};
+}
+function wyMeter(s,id){const n={Strong:3,Medium:2,Weak:1}[s.level];return `<details class="wy-meter ${s.level.toLowerCase()}"${id?` id="${id}"`:""}><summary><span class="wy-bars" aria-hidden="true"><i class="${n>=1?"on":""}"></i><i class="${n>=2?"on":""}"></i><i class="${n>=3?"on":""}"></i></span>${s.level} setup <small>tap for details</small></summary><ul>${s.parts.map(p=>`<li><span>${esc(p.lbl)}</span><b>${p.v>0?"+":""}${p.v}</b></li>`).join("")}<li><span>Total (Strong 5+, Medium 3+; a failed check caps at Medium)</span><b>${s.pts}/${s.max}</b></li></ul><p>Auto read from chart data, not AI and not advice.</p></details>`}
+function rkHTML(ch){const ic={pass:"Pass",caution:"Caution",fail:"Fail",na:"n/a"};return `<ul class="rk-list">${ch.map(c=>`<li class="rk-${c.st}"><b>${ic[c.st]}</b><span><em>${esc(c.label)}</em> ${esc(c.why)}</span></li>`).join("")}</ul>`}
+// ---- pair screen cards (insight, why, risk checks) ----
+function ptPairCards(){
+  const P=BX.pair;if(!P)return;const ins=$("bxp-ins"),why=$("bxp-why"),rk=$("bxp-risk");if(!ins)return;const sym=P.sym;
+  const ask=`<button type="button" class="bx-btn" id="bxp-ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>Ask about ${esc(sym)}</button>`;
+  if(!P.x||!P.ta||!P.wy){ins.innerHTML=`<div class="ai-ins-h"><b>Setup read</b><small>auto read from chart data</small></div><p class="ai-none"><b>No clear setup = no trade.</b> ${esc(sym)} has no entry-zone setup with chart-level targets on the ${esc(dataTF)} scan right now. Scanner checks again on next refresh.</p><div class="bx-acts2">${ask}</div>`;
+    if(why)why.innerHTML="";if(rk)rk.innerHTML="";why&&(why.hidden=true);rk&&(rk.hidden=true);return}
+  const x=P.x,T=P.ta,W=P.wy,long=x.side==="bull",t1=T.targets[0];why.hidden=false;rk.hidden=false;
+  ins.innerHTML=`<div class="ai-ins-h"><b>Setup read</b><small>auto read from chart data</small></div>${wyMeter(W.strength,"bxp-meter")}
+<div class="bx-chips"><span class="${long?"l":"s"}">${long?"Long setup":"Short setup"}</span><span class="${x.kind==="in"?"y":""}">${x.kind==="in"?"in zone":x.dist.toFixed(1)+"% to zone"}</span>${T.lowRR?'<span class="s">Low R:R</span>':""}<span>${esc(x.mtfTxt)}</span><span>Checks ${W.count.pass}✓ ${W.count.caution}! ${W.count.fail}✗</span></div>
+<div class="ai-kv"><div><span>Entry zone</span><b>${fmt(T.zone.bot)} – ${fmt(T.zone.top)}</b></div><div><span>Stop</span><b class="st">${fmt(T.stop)}</b></div><div><span>T1 · ${esc(t1?taShort(t1.src):"n/a")}</span><b class="tg">${t1?fmt(t1.price):"n/a"}</b></div><div><span>R:R after fees</span><b>${t1?t1.rrNet.toFixed(2)+"R":"n/a"}</b></div></div>
+<p class="ai-line">${esc(W.why.summary)}</p><div class="bx-acts2"><button type="button" class="bx-btn pri" id="bxp-paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Paper trade this setup</button>${ask}</div>`;
+  why.innerHTML=`<h3>Why this setup <small>${esc(sym)} · ${esc(dataTF)} · levels from past prices, not predictions</small></h3><ul class="wy-list">${W.why.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`;
+  rk.innerHTML=`<h3>Risk checks <small>free public Binance data · ${RK.busy[sym]?"loading…":"refreshes every 2 min"}</small></h3>${rkHTML(W.checks)}<p class="bx-fine">Est. cost ${ptCost().toFixed(2)}% round trip (fee ${esc(PT.st.fee)}% + slippage ${esc(PT.st.slip)}% each side; edit on the Paper page). Educational checks, not advice.</p>`;
+}
+// ---- ticket (shared by live paper and replay) ----
+function ptTicketFromPair(){
+  const P=BX.pair;if(!P||!P.x||!P.ta)return;const px=ptPrice(P.sym);
+  ptTicketOpen({mode:"live",sym:P.sym,side:P.x.side==="bull"?"long":"short",price:px,plan:P.ta,tf:dataTF,kind:P.x.kind,summary:P.wy.why.summary,strength:P.wy.strength.level,count:P.wy.count,hasSetup:true,atr:P.x.r.atr});
+}
+function ptTicketOpen(T){
+  PT.tk=T;const el=$("pt-ticket"),pl=T.plan,mg=PT.st.mg,ts=pl?pl.targets:[];const scale=+mg.scale>0&&ts.length>1;
+  const tsel=scale?"2":"1",tgt=ts.length?ts[Math.min(ts.length,+tsel)-1].price:"";const lim=T.kind!=="in"&&pl;
+  el.innerHTML=`<div class="pt-tk" role="document"><div class="pt-tk-h"><b id="pt-tk-title">${T.mode==="bt"?"Replay":"Paper"} ticket · ${esc(T.sym)}/USDT</b><button type="button" class="sh-x" id="ptk-x" aria-label="Close ticket">×</button></div>
+<p class="pt-tk-ban">Virtual money only. No real order is sent anywhere.</p>
+${T.summary?`<p class="pt-tk-why"><b>${esc(T.strength||"")} setup</b> · ${esc(T.summary)}</p>`:`<p class="pt-tk-why warn"><b>No clear setup = no trade.</b> No app setup on this bar; levels below are ATR defaults for practice. Edit them.</p>`}
+<div class="pt-seg2" role="group" aria-label="Side"><button type="button" data-ptside="long" class="${T.side==="long"?"on l":""}">Long</button><button type="button" data-ptside="short" class="${T.side==="short"?"on s":""}">Short</button></div>
+<div class="bx-calc"><label>Entry type<select id="ptk-type"><option value="now"${lim?"":" selected"}>Fill now at ${T.price?fmt(T.price):"price"}</option><option value="limit"${lim?" selected":""}>Limit (fills when price reaches it)</option></select></label>
+<label>Entry<input id="ptk-entry" inputmode="decimal" autocomplete="off" value="${lim?+pl.mid.toPrecision(8):T.price?+T.price.toPrecision(8):""}"></label>
+<label>Stop<input id="ptk-stop" inputmode="decimal" autocomplete="off" value="${pl?+pl.stop.toPrecision(8):""}"></label>
+<label>Final target<select id="ptk-tsel">${ts.map(t=>`<option value="${t.n}"${String(t.n)===tsel?" selected":""}>T${t.n} ${esc(taShort(t.src))} · ${t.rrNet.toFixed(1)}R</option>`).join("")}<option value="c">Custom</option></select></label>
+<label>Target price<input id="ptk-target" inputmode="decimal" autocomplete="off" value="${tgt?+tgt.toPrecision(8):""}"></label>
+<label>Risk % of balance<input id="ptk-risk" inputmode="decimal" autocomplete="off" value="${esc(PT.st.riskPct)}"></label></div>
+<details class="pt-mg"${+mg.scale>0||mg.be||+mg.trail>0?" open":""}><summary>Trade management</summary><div class="bx-calc">
+<label>Scale-out at T1<select id="ptk-scale"><option value="0">Off</option><option value="0.5"${mg.scale==="0.5"?" selected":""}>50% at T1</option><option value="0.33"${mg.scale==="0.33"?" selected":""}>33% at T1</option></select></label>
+<label>ATR trailing stop<select id="ptk-trail"><option value="0">Off</option>${["1.5","2","3"].map(v=>`<option value="${v}"${mg.trail===v?" selected":""}>${v}× ATR</option>`).join("")}</select></label>
+<label class="pt-ck"><input type="checkbox" id="ptk-be"${mg.be?" checked":""}> Move stop to breakeven after T1</label></div></details>
+<details class="pt-mg"><summary>Journal (reason, emotion, notes)</summary><div class="bx-calc"><label class="w">Reason<input id="ptk-reason" maxlength="140" autocomplete="off" value="${esc(T.summary?T.summary.slice(0,140):"")}"></label>
+<label>Emotion<select id="ptk-emo">${PT_EMO.map(e=>`<option>${e}</option>`).join("")}</select></label><label class="w">Notes<textarea id="ptk-note" maxlength="500" rows="2"></textarea></label></div></details>
+<div id="ptk-out" aria-live="polite"></div>
+<fieldset class="pt-chk"><legend>Pre-trade checklist (tick all to confirm)</legend>${PT_CHECK.map((c,i)=>`<label class="pt-ck"><input type="checkbox" data-ptck="${i}"> ${esc(c)}</label>`).join("")}</fieldset>
+<div class="pt-tk-a"><button type="button" class="bx-btn" id="ptk-cancel">Cancel</button><button type="button" class="bx-btn pri" id="ptk-ok" disabled>Place paper trade</button></div>
+<p class="bx-fine">Educational practice tool. Not financial advice. Results here do not show what real trading would return.</p></div>`;
+  el.hidden=false;document.body.classList.add("pt-tk-on");ptTkCalc();
+}
+function ptTicketClose(){const el=$("pt-ticket");el.hidden=true;el.innerHTML="";PT.tk=null;document.body.classList.remove("pt-tk-on")}
+function ptTkRead(){
+  const T=PT.tk,v=id=>{const e=$(id);return e?e.value:""},type=v("ptk-type"),side=T.side,k=side==="long"?1:-1,book=ptBook(T.mode),cost=ptCost();
+  let entry=psNum(v("ptk-entry"));const live=T.mode==="bt"?T.price:ptPrice(T.sym);if(type==="now"&&Number.isFinite(live))entry=live;
+  const stop=psNum(v("ptk-stop")),target=psNum(v("ptk-target")),riskPct=psNum(v("ptk-risk")),err=[];
+  if(!(entry>0))err.push("Enter an entry price.");if(!(stop>0))err.push("Enter a stop price.");if(!(target>0))err.push("Enter a target price.");
+  if(!err.length){if((entry-stop)*k<=0)err.push(side==="long"?"For a long, the stop must be below entry.":"For a short, the stop must be above entry.");if((target-entry)*k<=0)err.push(side==="long"?"For a long, the target must be above entry.":"For a short, the target must be below entry.")}
+  if(!(riskPct>0&&riskPct<=100))err.push("Risk % must be between 0 and 100.");
+  const bal=ptBal(book),free=bal-ptReserved(book),out={type,side,entry,stop,target,riskPct,err,warn:[],bal,free};
+  if(err.length)return out;
+  const res=psCalc({capital:bal,riskPct,entry,stop,leverage:"1"});if(!res.ok){out.err.push(...res.errors);return out}
+  let qty=res.qty;if(qty*entry>free){if(free<=0){out.err.push("No free virtual balance. Close a position first.");return out}qty=free/entry;out.warn.push("Size capped to your free virtual balance, so the risk is below "+riskPct+"%.")}
+  if(riskPct>1)out.warn.push("Risk above 1% per trade is high for most traders.");
+  const risk=Math.abs(entry-stop),c=entry*cost/100;out.qty=qty;out.value=qty*entry;out.riskAmt=qty*risk;out.rr=(target-entry)*k/risk;out.rrNet=((target-entry)*k-c)/(risk+c);
+  if(out.rrNet<TA_MIN_RR)out.warn.push("R:R after fees is "+out.rrNet.toFixed(2)+", below 1.5.");
+  const ru=ptRules(book,{side,sym:T.sym,dayStart:r2DayStart(),daily:T.mode!=="bt"});out.block=ru.block;out.warn.push(...ru.warn);out.cooldown=ru.cooldown;
+  const atr=T.atr;if(atr>0&&risk<atr)out.warn.push("Stop is less than 1× ATR from entry: inside normal noise.");
+  return out;
+}
+function ptTkCalc(){
+  const T=PT.tk;if(!T)return;const o=ptTkRead(),el=$("ptk-out"),ok=$("ptk-ok");if(!el)return;
+  const ty=$("ptk-type"),en=$("ptk-entry"),live=T.mode==="bt"?T.price:ptPrice(T.sym);if(ty&&ty.value==="now"&&en&&live&&document.activeElement!==en)en.value=String(+live.toPrecision(8));
+  const kv=(a,b,c)=>`<div${c?` class="${c}"`:""}><span>${a}</span><b>${b}</b></div>`;
+  el.innerHTML=o.err.length?`<div class="bx-err">${o.err.map(esc).join("<br>")}</div>`:`<div class="bx-out">${kv("Quantity",r2Qty(o.qty)+" "+esc(T.sym),"big")+kv("Risk amount","$"+r2Money(o.riskAmt))+kv("Position value","$"+r2Money(o.value))+kv("R:R",o.rr.toFixed(2)+"R")+kv("R:R after fees",o.rrNet.toFixed(2)+"R")+kv("Virtual balance","$"+r2Money(o.bal))+kv("Free balance","$"+r2Money(o.free))}</div>`+
+    ((o.block||[]).length?`<ul class="bx-warn pt-block">${o.block.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:"")+(o.warn.length?`<ul class="bx-warn">${o.warn.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:"");
+  const all=[...document.querySelectorAll("[data-ptck]")].every(c=>c.checked);
+  if(ok){ok.disabled=!!(o.err.length||(o.block||[]).length||!all);ok.textContent=(o.block||[]).length?"Paused by your rules":!all?"Tick the checklist to confirm":"Place paper trade"}
+}
+function ptTkConfirm(){
+  const T=PT.tk;if(!T)return;const o=ptTkRead();const all=[...document.querySelectorAll("[data-ptck]")].every(c=>c.checked);if(o.err.length||(o.block||[]).length||!all)return;
+  const book=ptBook(T.mode),v=id=>($(id)||{}).value||"",scale=psNum(v("ptk-scale"))||0,trail=psNum(v("ptk-trail"))||0,be=!!($("ptk-be")||{}).checked;
+  PT.st.mg={scale:String(scale||"0"),be,trail:String(trail||"0")};PT.st.riskPct=String(o.riskPct);
+  const pl=T.plan,k=o.side==="long"?1:-1,t1=pl&&pl.targets[0]&&(pl.targets[0].price-o.entry)*k>0&&(o.target-pl.targets[0].price)*k>0?pl.targets[0].price:null;
+  const now=T.mode==="bt"?T.barT:Date.now(),px=T.mode==="bt"?T.price:ptPrice(T.sym);
+  const tsel=v("ptk-tsel"),tg=pl&&tsel!=="c"?pl.targets.find(t=>String(t.n)===tsel):null;
+  const p={id:Date.now().toString(36)+(++PT.seq),sym:T.sym,side:o.side,entry:o.entry,stop:o.stop,stop0:o.stop,target:o.target,tsrc:tg?"T"+tg.n+" "+taShort(tg.src):"custom",t1,scale:t1?scale:0,be:t1?be:false,trail,atr:T.atr||null,
+    qty:o.qty,qty0:o.qty,legs:[],status:o.type==="now"?"open":"pending",trig:o.entry<=(px||o.entry)?"below":"above",openedAt:now,filledAt:o.type==="now"?now:null,tf:T.tf,src:T.hasSetup?"setup":"manual",
+    reason:v("ptk-reason").slice(0,140),emo:PT_EMO.includes(v("ptk-emo"))?v("ptk-emo"):"calm",note:v("ptk-note").slice(0,500),strength:T.strength||null};
+  book.open.push(p);ptSave();ptTicketClose();
+  if(T.mode==="bt"){btLines();btRender()}else{PT.tab="live";bxShow("paper")}
+}
+// ---- Paper page ----
+function ptRender(){
+  const el=$("pt-page");if(!el)return;PT.lastPaint=Date.now();
+  document.querySelectorAll("[data-pttab]").forEach(b=>{const on=b.dataset.pttab===PT.tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  $("pt-live").hidden=PT.tab!=="live";$("pt-bt").hidden=PT.tab!=="bt";$("pt-rev").hidden=PT.tab!=="rev";
+  if(PT.tab==="live")ptPaintLive();else if(PT.tab==="bt")btRender();else ptPaintReview();
+}
+function ptBookHead(b,mode){
+  const bal=ptBal(b),up=b.open.reduce((s,p)=>{const px=mode==="bt"?(BT.c[BT.cur]||{}).c:ptPrice(p.sym);return s+(p.status==="open"?ptOpenPnl(p,px).pnl:0)},0),st=ptStats(b.hist);
+  const dayR=b.hist.filter(t=>t.closedAt>=r2DayStart()&&Number.isFinite(t.r)).reduce((s,t)=>s+t.r,0);
+  return `<div class="pt-bal"><div><span>Virtual balance</span><b>$${r2Money(bal)}</b></div><div><span>Equity</span><b class="${ptCls(up)}">$${r2Money(bal+up)}</b></div><div><span>Open P&amp;L</span><b class="${ptCls(up)}">${ptMoney(up)}</b></div><div><span>${mode==="bt"?"Trades":"Today"}</span><b>${mode==="bt"?st.n:ptR(dayR)}</b></div></div>
+<div class="pt-set"><label>Starting balance ($)<input id="pt-start-${mode}" inputmode="decimal" autocomplete="off" value="${b.start}"></label><button type="button" class="bx-btn" data-ptset="${mode}">Set</button><button type="button" class="bx-btn" data-ptreset="${mode}">${PT.arm[mode]&&Date.now()-PT.arm[mode]<4000?"Tap again to reset":"Reset"}</button></div>`;
+}
+function ptPosHTML(p,mode){
+  const px=mode==="bt"?(BT.c[BT.cur]||{}).c:ptPrice(p.sym),u=p.status==="open"?ptOpenPnl(p,px):null,long=p.side==="long",mg=[p.t1?(p.scale>0?Math.round(p.scale*100)+"% at T1 "+fmt(p.t1):"T1 "+fmt(p.t1)):null,p.be?"BE after T1":null,p.trail>0?p.trail+"× ATR trail":null,p.t1Done?"T1 hit":null].filter(Boolean);
+  return `<li class="pt-pos"><div class="pt-pos-h"><b>${esc(p.sym)}<small>/USDT</small></b><span class="bx-tag ${long?"l":"s"}">${long?"Long":"Short"}</span>${p.status==="pending"?'<span class="bx-tag n">pending limit</span>':""}<span class="pt-pnl ${u?ptCls(u.pnl):""}">${u?ptMoney(u.pnl)+" · "+ptR(u.r):"waiting to fill"}</span></div>
+<div class="pt-pos-g"><span>Entry <b>${fmt(p.entry)}</b></span><span>Now <b>${px?fmt(px):"n/a"}</b></span><span>Stop <b class="st">${fmt(p.stop)}</b>${p.stopTag&&p.stopTag!=="stop"?` <em>${esc(p.stopTag)}</em>`:""}</span><span>Target <b class="tg">${fmt(p.target)}</b> <em>${esc(p.tsrc||"")}</em></span><span>Qty <b>${r2Qty(p.qty)}</b>${p.qty0&&p.qty<p.qty0?` <em>of ${r2Qty(p.qty0)}</em>`:""}</span><span>${mode==="bt"?"Bar":"Opened"} <b>${ptWhen(p.openedAt)}</b></span></div>
+${mg.length?`<div class="pt-mgl">${mg.map(esc).join(" · ")}</div>`:""}<button type="button" class="bx-btn sm" data-ptclose="${esc(p.id)}" data-ptmode="${mode}">${p.status==="pending"?"Cancel order":"Close at "+(mode==="bt"?"bar close":"current price")}</button></li>`;
+}
+function ptHistHTML(h,mode){
+  if(!h.length)return `<p class="bx-empty">No closed ${mode==="bt"?"replay":"paper"} trades yet.</p>`;
+  return `<ul class="pt-hist">${h.slice().reverse().slice(0,40).map(t=>`<li><div><b>${esc(t.sym)}</b> <span class="bx-tag ${t.side==="long"?"l":"s"}">${t.side==="long"?"Long":"Short"}</span> <small>${ptWhen(t.closedAt)}</small><span class="pt-pnl ${ptCls(t.r)}">${ptR(t.r)} · ${ptMoney(t.pnl||0)}</span></div><small class="pt-why">${fmt(t.entry)} → ${t.exit!=null?fmt(t.exit):"n/a"} · ${esc(t.reason||"")}${t.emo?" · "+esc(t.emo):""}${t.reason&&mode!=="bt"?"":""}</small>${mode==="live"?`<button type="button" class="pt-mis${t.mistake?" on":""}" data-ptmis="${esc(t.id)}" aria-pressed="${!!t.mistake}">${t.mistake?"Marked as mistake":"Mark as mistake"}</button>`:""}</li>`).join("")}</ul>`;
+}
+function ptStatsHTML(h,label){const s=ptStats(h);return `<div class="pt-stats"><div><span>Trades</span><b>${s.n}</b></div><div><span>Win rate</span><b>${s.winRate==null?"n/a":(s.winRate*100).toFixed(0)+"%"}</b></div><div><span>Total P&amp;L</span><b class="${ptCls(s.totalPnl)}">${ptMoney(s.totalPnl)}</b></div><div><span>Avg R</span><b class="${ptCls(s.avgR)}">${ptR(s.avgR)}</b></div></div>${label?`<p class="bx-fine">${label}</p>`:""}`}
+function ptPaintLive(){
+  const b=PT.st.live,el=$("pt-live");if(!el)return;const st=ptStreak(b.hist);
+  el.innerHTML=`${ptBookHead(b,"live")}
+${st>=2?`<p class="pt-cool">Cooldown: ${st} losses in a row. Step away for a while; the next trade should be on your plan, not to win it back.</p>`:""}
+<section class="bx-card"><h3>Open paper positions <small>${b.open.length}/${PT_MAX_OPEN} · managed on each price update</small></h3><ul class="pt-open" id="pt-open-live"></ul></section>
+<section class="bx-card"><h3>History</h3>${ptStatsHTML(b.hist,"Net of est. fees and slippage. Past paper results, not a promise of future results.")}${ptHistHTML(b.hist,"live")}</section>
+<section class="bx-card"><h3>Costs &amp; default risk</h3><div class="bx-calc"><label>Taker fee % per side<input id="pt-fee" inputmode="decimal" value="${esc(PT.st.fee)}"></label><label>Slippage % per side<input id="pt-slip" inputmode="decimal" value="${esc(PT.st.slip)}"></label><label>Default risk % per trade<input id="pt-riskd" inputmode="decimal" value="${esc(PT.st.riskPct)}"></label><label>Round trip<input disabled value="${ptCost().toFixed(2)}%"></label></div></section>
+${ptLearn()}`;
+  ptPaintOpen();
+}
+function ptPaintOpen(){const ul=$("pt-open-live");if(!ul)return;const b=PT.st.live;
+  ul.innerHTML=b.open.length?b.open.map(p=>ptPosHTML(p,"live")).join(""):`<li class="bx-empty">No open paper trades. No clear setup = no trade: open a coin in Markets and tap <b>Paper trade this setup</b>.</li>`}
+function ptLearn(){return `<details class="bx-card pt-learn"><summary><h3>Learn: the rules used here</h3></summary><ul>
+<li><b>Risk 1% per trade.</b> Size comes from the distance to your stop, so a wide stop means a smaller position.</li>
+<li><b>Stop where the idea is wrong:</b> beyond the zone edge plus an ATR buffer, not inside normal noise or at a round number.</li>
+<li><b>Targets are past chart levels</b> (swing highs/lows, equal highs/lows) or ATR extensions. Aim for R:R after fees of 1.5 or more.</li>
+<li><b>Check the backdrop:</b> BTC trend, the coin's 4h/1D trend, spread, volume and futures funding. Cautions mean smaller size or skip.</li>
+<li><b>Manage the trade:</b> optional 50% off at T1, stop to breakeven, ATR trailing stop. Decide before you enter.</li>
+<li><b>Discipline:</b> max ${PT_MAX_OPEN} open positions, stop for the day at -${PT_DAY_LIMIT_R}R, cool down after 2 losses in a row, no revenge trades. No clear setup = no trade. Journal every trade.</li></ul><p class="bx-fine">Educational tool. Not financial advice. Virtual money only.</p></details>`}
+function ptPaintReview(){
+  const el=$("pt-rev"),h=PT.st.live.hist,R=ptReview(h),s=R.stats,tag=g=>g.length?`<ul class="pt-tags">${g.map(x=>`<li><span>${esc(x.tag)}</span><b>${x.n} · avg ${ptR(x.avgR)}</b></li>`).join("")}</ul>`:'<p class="bx-fine">No trades yet.</p>';
+  el.innerHTML=`<section class="bx-card"><h3>Journal review <small>live paper trades</small></h3><div class="pt-stats"><div><span>Win rate</span><b>${s.winRate==null?"n/a":(s.winRate*100).toFixed(0)+"%"}</b></div><div><span>Avg R</span><b>${ptR(s.avgR)}</b></div><div><span>Expectancy</span><b>${ptR(R.expectancyR)}</b></div><div><span>Per trade</span><b>${R.expectancyUsd==null?"n/a":ptMoney(R.expectancyUsd)}</b></div><div><span>Max drawdown</span><b>${s.n?"-"+s.maxDD.toFixed(2)+"R":"n/a"}</b></div><div><span>Mistakes</span><b>${R.mistakes}</b></div><div><span>FOMO / revenge</span><b>${R.impulse}</b></div><div><span>Trades</span><b>${s.n}</b></div></div>
+<h4 class="pt-h4">By emotion (best to worst)</h4>${tag(R.byEmotion)}<h4 class="pt-h4">By setup source</h4>${tag(R.bySetup)}
+<p class="bx-fine">Expectancy = win rate × avg win + loss rate × avg loss, in R, from your own past paper trades only. Not a promise of future results.</p></section>`;
+}
+// ---- Backtest: replay + auto ----
+const BT_TFMS={"15m":9e5,"1h":36e5,"4h":144e5,"1d":864e5};
+function btSyms(){const s=results.map(r=>r.sym);return s.length?s:["BTC","ETH","BNB","SOL","XRP"]}
+function btRender(){
+  const el=$("pt-bt");if(!el)return;if(!BT.start){const d=new Date(Date.now()-30*864e5);BT.start=d.toISOString().slice(0,10)}
+  const n=BT.c.length;
+  el.innerHTML=`<section class="bx-card"><h3>Replay <small>practice on past candles · separate virtual balance</small></h3>
+<div class="bx-calc bt-form"><label>Pair<select id="bt-sym">${btSyms().map(s=>`<option${s===BT.sym?" selected":""}>${esc(s)}</option>`).join("")}</select></label><label>Timeframe<select id="bt-tf">${Object.keys(BT_TFMS).map(t=>`<option${t===BT.tf?" selected":""}>${t}</option>`).join("")}</select></label><label>Start date<input id="bt-start" type="date" value="${esc(BT.start)}"></label><label>&nbsp;<button type="button" class="bx-btn pri" id="bt-load">Load candles</button></label></div>
+<p class="bx-fine" id="bt-msg" aria-live="polite">${esc(BT.msg||"Loads up to 1,000 closed candles from Binance public data. Future candles stay hidden until you step forward.")}</p>
+<div class="bt-chart"${n?"":" hidden"}><div id="bt-lc" role="img" aria-label="Replay chart"></div></div>
+${n?`<div class="bt-bar" id="bt-barinfo">${btBarInfo()}</div>
+<div class="bt-ctl"><button type="button" class="bx-btn" id="bt-next">Next ▸</button><button type="button" class="bx-btn" id="bt-play">${BT.timer?"Pause ❚❚":"Play ▶"}</button><select id="bt-speed" aria-label="Replay speed">${["1","2","5","10"].map(v=>`<option value="${v}"${BT.speed===v?" selected":""}>${v}×</option>`).join("")}</select><button type="button" class="bx-btn" id="bt-end">Jump to end</button></div>
+<button type="button" class="bx-btn pri bt-trade" id="bt-trade"${BT.cur>=n-1?" disabled":""}>Paper trade at this bar</button>`:""}
+<p class="bx-fine">Fills use each candle's high and low. If stop and target are both inside one candle, the stop is assumed first. Est. fees ${ptCost().toFixed(2)}% round trip are deducted.</p></section>
+<section class="bx-card" id="bt-acct">${btAcctHTML()}</section>
+<section class="bx-card"><h3>Auto backtest <small>the app's own setups on the loaded range</small></h3>
+<p class="bx-fine">Runs the scanner's zone rules on each past candle window (read-only), enters at the close of a candle inside a zone, stop = engine stop, target = chart-level T1. One trade at a time. Stop first if both hit in one candle. R is after est. fees.</p>
+<label class="pt-ck"><input type="checkbox" id="bt-low"${BT.inclLow?" checked":""}> Include low R:R setups</label>
+<button type="button" class="bx-btn" id="bt-auto"${n&&!BT.run?"":" disabled"}>${BT.run?"Running…":"Run auto backtest"}</button><div id="bt-auto-out">${btAutoHTML()}</div>
+<p class="pt-past">Past results on historical data. Not a promise of future results.</p></section>`;
+  if(n)btChart();
+}
+function btBarInfo(){const n=BT.c.length,bar=BT.c[BT.cur];return bar?`<span>Bar ${BT.cur-BT.i0+1}/${n-BT.i0} · ${ptWhen(bar.t)} · close <b>${fmt(bar.c)}</b></span>`:""}
+function btAcctHTML(){const b=PT.st.bt;return `<h3>Replay account</h3>${ptBookHead(b,"bt")}<ul class="pt-open">${b.open.length?b.open.map(p=>ptPosHTML(p,"bt")).join(""):'<li class="bx-empty">No open replay trades.</li>'}</ul>${ptStatsHTML(b.hist,"")}${ptHistHTML(b.hist,"bt")}`}
+function btPaint(){const bi=$("bt-barinfo");if(!bi){btRender();return}bi.innerHTML=btBarInfo();const a=$("bt-acct");if(a)a.innerHTML=btAcctHTML();const pl=$("bt-play");if(pl)pl.textContent=BT.timer?"Pause ❚❚":"Play ▶";const tr=$("bt-trade");if(tr)tr.disabled=BT.cur>=BT.c.length-1}
+function btAutoHTML(){const A=BT.auto;if(!A)return "";const s=A.stats;
+  return `<p class="bx-fine">${esc(A.sym)} ${esc(A.tf)} · ${ptWhen(A.from)} to ${ptWhen(A.to)} · ${A.bars} candles</p><div class="pt-stats"><div><span>Trades</span><b>${s.n}</b></div><div><span>Win rate</span><b>${s.winRate==null?"n/a":(s.winRate*100).toFixed(0)+"%"}</b></div><div><span>Avg R</span><b class="${ptCls(s.avgR)}">${ptR(s.avgR)}</b></div><div><span>Total R</span><b class="${ptCls(s.totalR)}">${ptR(s.totalR)}</b></div><div><span>Max drawdown</span><b>${s.n?"-"+s.maxDD.toFixed(2)+"R":"n/a"}</b></div><div><span>Open at end</span><b>${A.openAtEnd?"1 (not counted)":"0"}</b></div></div>
+${A.trades.length?`<ul class="pt-hist">${A.trades.slice().reverse().slice(0,60).map(t=>`<li><div><b>${ptWhen(t.openT)}</b> <span class="bx-tag ${t.side==="long"?"l":"s"}">${t.side==="long"?"Long":"Short"}</span><span class="pt-pnl ${ptCls(t.r)}">${ptR(t.r)}</span></div><small class="pt-why">${fmt(t.entry)} → ${fmt(t.exit)} · ${esc(t.reason)} · T1 ${esc(taShort(t.tsrc))}</small></li>`).join("")}</ul>`:'<p class="bx-empty">No app setups were taken in this range.</p>'}`}
+async function btLoad(){
+  const sym=$("bt-sym").value,tf=$("bt-tf").value,d=$("bt-start").value;BT.sym=sym;BT.tf=tf;BT.start=d;btStop();BT.auto=null;
+  const st=Date.parse(d+"T00:00:00");if(!Number.isFinite(st)||st>Date.now()-BT_TFMS[tf]*10){BT.msg="Pick a start date in the past.";btRender();return}
+  BT.msg="Loading "+sym+" "+tf+" candles…";btRender();
+  let rows=null;try{rows=await bxGet(`/api/v3/klines?symbol=${encodeURIComponent(sym)}USDT&interval=${tf}&startTime=${Math.floor(st-200*BT_TFMS[tf])}&limit=1000`)}catch(e){rows=null}
+  const now=Date.now(),c=Array.isArray(rows)?rows.map(parseKline).filter(k=>k&&k.ct<now):[];
+  let i0=c.findIndex(k=>k.t>=st);if(i0<0)i0=c.length;i0=Math.max(i0,120);
+  if(c.length-i0<5){BT.c=[];BT.msg=c.length?"Not enough candles after the start date. Pick an earlier date.":"Candles unavailable right now (Binance public data may be blocked on this network).";btRender();return}
+  BT.c=c;BT.i0=i0;BT.cur=i0;PT.st.bt.open=[];ptSave();BT.msg="Loaded "+(c.length-i0)+" candles from "+ptWhen(c[i0].t)+" (plus "+i0+" earlier candles for context). Open replay trades were cleared.";btDestroy();btRender();
+}
+function btDestroy(){if(BT.chart){try{BT.chart.remove()}catch(e){}}BT.chart=null;BT.cs=null;BT.vs=null;BT.lines=[]}
+async function btChart(){
+  const el=$("bt-lc");if(!el)return;const ok=await r2LoadLC();if(!ok||!$("bt-lc"))return;
+  if(BT.chart&&BT.chart._el!==el)btDestroy();
+  if(!BT.chart){const LC=window.LightweightCharts;const ch=LC.createChart(el,{autoSize:true,layout:{background:{type:"solid",color:"#0b0e11"},textColor:"#929aa5"},grid:{vertLines:{color:"rgba(43,49,57,.45)"},horzLines:{color:"rgba(43,49,57,.45)"}},rightPriceScale:{borderColor:"#2b3139",scaleMargins:{top:.08,bottom:.22}},timeScale:{borderColor:"#2b3139",timeVisible:BT.tf!=="1d",rightOffset:6},crosshair:{mode:0},localization:{priceFormatter:p=>fmt(p)}});
+    BT.cs=ch.addCandlestickSeries({upColor:"#0ecb81",downColor:"#f6465d",borderVisible:false,wickUpColor:"#0ecb81",wickDownColor:"#f6465d",priceFormat:{type:"custom",formatter:p=>fmt(p),minMove:1e-8}});
+    BT.vs=ch.addHistogramSeries({priceScaleId:"vol",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});ch.priceScale("vol").applyOptions({scaleMargins:{top:.82,bottom:0}});
+    ch._el=el;BT.chart=ch;btSetData()}
+  btLines();
+}
+function btBarOf(k){return {time:Math.floor(k.t/1000),open:k.o,high:k.h,low:k.l,close:k.c}}
+function btVolOf(k){return {time:Math.floor(k.t/1000),value:k.v,color:k.c>=k.o?"rgba(14,203,129,.45)":"rgba(246,70,93,.45)"}}
+function btSetData(){if(!BT.cs)return;const s=BT.c.slice(0,BT.cur+1);BT.cs.setData(s.map(btBarOf));BT.vs.setData(s.map(btVolOf));try{BT.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,s.length-90),to:s.length+5})}catch(e){}}
+function btLines(){if(!BT.cs)return;for(const l of BT.lines){try{BT.cs.removePriceLine(l)}catch(e){}}BT.lines=[];
+  for(const p of PT.st.bt.open){const add=(price,color,title,st)=>{if(Number.isFinite(price))BT.lines.push(BT.cs.createPriceLine({price,color,lineWidth:1,lineStyle:st,axisLabelVisible:true,title}))};
+    add(p.entry,"#eaecef",p.status==="pending"?"Limit":"Entry",0);add(p.stop,"#f5a04a","Stop",2);add(p.target,"#f0b90b","Target",2);if(p.t1&&!p.t1Done)add(p.t1,"#f0b90b","T1",2)}}
+function btAdvance(){
+  if(BT.cur>=BT.c.length-1)return false;BT.cur++;const bar=BT.c[BT.cur],b=PT.st.bt,cost=ptCost();
+  for(const p of b.open.slice()){let same=false;
+    if(p.status==="pending"){const f=ptFillBar(p,bar);if(f==null)continue;p.entry=f;p.status="open";p.filledAt=bar.t;same=true}
+    if(ptManageBar(p,bar,same))ptFinish(b,p,cost,bar.t)}
+  return true;
+}
+function btStepUI(n){let moved=0;for(let i=0;i<n;i++){if(!btAdvance())break;moved++}if(!moved){btStop();btPaint();return}ptSave();
+  if(BT.cs){if(moved===1){const k=BT.c[BT.cur];try{BT.cs.update(btBarOf(k));BT.vs.update(btVolOf(k))}catch(e){btSetData()}}else btSetData()}btLines();btPaint()}
+function btPlay(){if(BT.timer){btStop();btPaint();return}const ms={"1":900,"2":450,"5":180,"10":90}[BT.speed]||450;BT.timer=setInterval(()=>{if(BX.view!=="paper"||PT.tab!=="bt"||PT.tk)return;btStepUI(1);if(BT.cur>=BT.c.length-1){btStop();btPaint()}},ms);btPaint()}
+function btStop(){clearInterval(BT.timer);BT.timer=0}
+function btTicket(){
+  const c=BT.c,i=BT.cur;if(!c.length)return;btStop();const bar=c[i];let r=null;try{r=analyse(BT.sym,null,c.slice(Math.max(0,i-199),i+1))}catch(e){r=null}
+  let best=null;if(r)for(const side of["bull","bear"]){const cand=positionCandidates(r,side).sort((a,b)=>a.distance-b.distance||b.o.formationTime-a.o.formationTime)[0];if(!cand)continue;const tp=taPlan(r,side,cand.o,ptCost());if(tp&&tp.targets.length&&(!best||r[side].score>best.score))best={side,tp,score:r[side].score,o:cand.o}}
+  const atr=r&&r.atr?r.atr:null;
+  if(best){const x={sym:BT.sym,r,side:best.side,o:best.o,kind:"in",dist:0,score:best.score},plan=best.tp,checks=rkChecks({sym:BT.sym,side:best.side,plan,price:bar.c,atr,tf:BT.tf,ageMs:0,scanOk:true}),why=wyExplain({sym:BT.sym,side:best.side,kind:"in",zone:best.o,tf:BT.tf,bos:best.o.bos,tapped:best.o.tapped,age:best.o.age,plan,checks,atrPct:atr?atr/bar.c*100:null}),s=wyStrength({score:best.score,rrNet1:plan.rrNet1,tapped:best.o.tapped,checks});
+    ptTicketOpen({mode:"bt",sym:BT.sym,side:best.side==="bull"?"long":"short",price:bar.c,barT:bar.t,plan,tf:BT.tf,kind:"in",summary:why.summary,strength:s.level,hasSetup:true,atr});return}
+  const a=atr||bar.c*0.01,mid=bar.c,plan=taPlanCore({side:"bull",zone:{top:mid,bot:mid},stop:mid-1.5*a,atr:a,levels:[],costPct:ptCost()});
+  ptTicketOpen({mode:"bt",sym:BT.sym,side:"long",price:bar.c,barT:bar.t,plan,tf:BT.tf,kind:"in",summary:"",hasSetup:false,atr:a});
+}
+async function btAutoRun(){
+  if(!BT.c.length||BT.run)return;const S=btInit(BT.c,BT.sym,{from:BT.i0,includeLow:BT.inclLow,costPct:ptCost()});BT.run=S;btRender();
+  const out=$("bt-auto-out");
+  while(!S.done){btStep(S,25);const o=$("bt-auto-out");if(o)o.innerHTML=`<p class="bx-fine">Running… ${Math.min(100,Math.round((S.i-BT.i0)/(BT.c.length-BT.i0)*100))}%</p>`;await new Promise(r=>setTimeout(r,0));if(BT.run!==S)return}
+  BT.auto={sym:BT.sym,tf:BT.tf,from:BT.c[BT.i0].t,to:BT.c[BT.c.length-1].t,bars:BT.c.length-BT.i0,trades:S.trades,openAtEnd:S.open,stats:ptStats(S.trades)};BT.run=null;btRender();
+}
+function ptInit(){
+  ptLoad();const pg=$("pt-page");
+  pg.addEventListener("click",e=>{
+    const tb=e.target.closest("[data-pttab]");if(tb){PT.tab=tb.dataset.pttab;if(PT.tab!=="bt")btStop();ptRender();window.scrollTo(0,0);return}
+    const st=e.target.closest("[data-ptset]");if(st){const m=st.dataset.ptset,v=psNum($("pt-start-"+m).value);if(v>0&&v<=1e9){ptBook(m).start=v;ptSave()}ptRender();return}
+    const rs=e.target.closest("[data-ptreset]");if(rs){const m=rs.dataset.ptreset;if(PT.arm[m]&&Date.now()-PT.arm[m]<4000){const b=ptBook(m);b.open=[];b.hist=[];PT.arm[m]=0;ptSave();if(m==="bt")btLines()}else PT.arm[m]=Date.now();ptRender();return}
+    const cl=e.target.closest("[data-ptclose]");if(cl){const m=cl.dataset.ptmode,b=ptBook(m),p=b.open.find(x=>x.id===cl.dataset.ptclose);if(!p)return;
+      if(p.status==="pending"){b.open.splice(b.open.indexOf(p),1)}else{const px=m==="bt"?(BT.c[BT.cur]||{}).c:ptPrice(p.sym);if(!Number.isFinite(px))return;ptLeg(p,p.qty,px,"manual close");ptFinish(b,p,ptCost(),m==="bt"?(BT.c[BT.cur]||{}).t:Date.now())}
+      ptSave();if(m==="bt")btLines();ptRender();return}
+    const mi=e.target.closest("[data-ptmis]");if(mi){const t=PT.st.live.hist.find(x=>x.id===mi.dataset.ptmis);if(t){t.mistake=!t.mistake;ptSave();ptRender()}return}
+    if(e.target.closest("#bt-load")){btLoad();return}
+    if(e.target.closest("#bt-next")){btStop();btStepUI(1);return}
+    if(e.target.closest("#bt-play")){btPlay();return}
+    if(e.target.closest("#bt-end")){btStop();btStepUI(1e6);return}
+    if(e.target.closest("#bt-trade")){btTicket();return}
+    if(e.target.closest("#bt-auto")){btAutoRun();return}
+  });
+  pg.addEventListener("change",e=>{const id=e.target.id;
+    if(id==="pt-fee"||id==="pt-slip"||id==="pt-riskd"){PT.st[{"pt-fee":"fee","pt-slip":"slip","pt-riskd":"riskPct"}[id]]=e.target.value;ptSave();ptRender();return}
+    if(id==="bt-speed"){BT.speed=e.target.value;if(BT.timer){btStop();btPlay()}return}
+    if(id==="bt-low"){BT.inclLow=e.target.checked;return}
+    if(id==="bt-sym")BT.sym=e.target.value;if(id==="bt-tf")BT.tf=e.target.value;if(id==="bt-start")BT.start=e.target.value});
+  const tk=$("pt-ticket");
+  tk.addEventListener("click",e=>{if(e.target===tk||e.target.closest("#ptk-x")||e.target.closest("#ptk-cancel")){ptTicketClose();return}
+    const sd=e.target.closest("[data-ptside]");if(sd&&PT.tk){PT.tk.side=sd.dataset.ptside;tk.querySelectorAll("[data-ptside]").forEach(b=>{const on=b.dataset.ptside===PT.tk.side;b.className=on?"on "+(PT.tk.side==="long"?"l":"s"):""});ptTkCalc();return}
+    if(e.target.closest("#ptk-ok")){ptTkConfirm();return}});
+  tk.addEventListener("input",()=>ptTkCalc());
+  tk.addEventListener("change",e=>{if(e.target.id==="ptk-tsel"&&PT.tk&&PT.tk.plan){const t=PT.tk.plan.targets.find(x=>String(x.n)===e.target.value);if(t)$("ptk-target").value=String(+t.price.toPrecision(8))}if(e.target.id==="ptk-target")$("ptk-tsel").value="c";ptTkCalc()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&PT.tk)ptTicketClose()});
+  rkBtcLoad();setInterval(ptTick,1000);
+}
+ptInit();
 bxInit();
 </script></body></html>
