@@ -556,6 +556,8 @@ body.bx:not([data-view="paper"]) #pt-page{display:none!important}
 .bx-band.s{background:rgba(246,70,93,.13);border-top:1px solid rgba(246,70,93,.5);border-bottom:1px solid rgba(246,70,93,.5)}
 .bxp-leg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px;font-size:11px;color:var(--mut);border-bottom:1px solid var(--line)}
 .bxp-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:2px;margin-right:4px}
+.bxp-leg .nc-leg{color:var(--amber)}
+.bxp-leg .nc-leg small{color:var(--mut)}
 .bxp-msg[hidden]{display:none}.bxp-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:20px;z-index:3}
 .bx-card{margin:12px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .bx-card h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -2366,6 +2368,7 @@ function bxPairSetup(full){
   const T=P.ta,stopPct=L.p?Math.abs(L.p-T.stop)/L.p*100:null;
   el.innerHTML=`<h3 id="bxp-setup-h">${long?"Long":"Short"} setup levels <small>${esc(dataTF)} scan · chart-level targets</small></h3>
 <div class="bx-kv"><div class="w"><span>Entry zone (order block)</span><b>${fmt(T.zone.bot)} – ${fmt(T.zone.top)} <em>mid ${fmt(T.mid)}</em></b></div><div class="st w"><span>Stop · beyond zone ${long?"low":"high"} + ATR buffer</span><b>${fmt(T.stop)}${stopPct!=null?` <em>${stopPct.toFixed(2)}% from price</em>`:""}</b></div>${T.targets.map(t=>`<div class="tg"><span>T${t.n} · ${esc(t.src)}${t.mult?" "+t.mult+"×":""}</span><b>${fmt(t.price)} <em>${t.rr.toFixed(2)}R · ${t.rrNet.toFixed(2)}R after fees</em></b></div>`).join("")}<div class="w"><span>Cancels if</span><b style="font-size:13px;font-weight:550">${esc(P.m.invalidation||"n/a")}</b></div></div>
+<p class="bx-fine" id="bxp-nc-stop" hidden></p>
 <p class="bx-fine">Targets are the next unbroken swing / equal highs${long?"":" (lows for shorts)"} at least 0.5× ATR apart, topped up with ATR extensions. R:R = reward ÷ risk from the zone middle to the stop. Levels are from past prices, not predictions. Not a recommendation.</p>`;
   bxChartLines();
 }
@@ -2385,8 +2388,45 @@ function bxCalcSync(){
   if(s&&!s.value&&P.stop&&document.activeElement!==s)s.value=P.stop;
   bxCalc();
 }
+// ---- Release 6: next-candle range (nc*) ----
+// What a "next candle" guess can honestly say: an empirically calibrated range from the candles on
+// screen, with the hit rate it actually achieved. No model, no keys, no lookahead: every band for
+// candle i is built only from the moves before it, so the measured rate is not fitted to itself.
+const NC_WIN=120; // moves in the rolling window a band is taken from
+const NC_N=200;   // candles checked for the measured hit rate
+const NC_MIN=30;  // minimum history before anything is shown
+const NC_SEC={"5m":300,"15m":900,"1h":3600,"4h":14400,"1d":86400};
+function ncMoves(c){const out=[];for(let i=1;i<c.length;i++){const p=c[i-1].c,n=c[i].c;out.push(Number.isFinite(p)&&Number.isFinite(n)&&p>0&&n>0?Math.abs(n-p)/p:null)}return out}
+function ncQuant(v,q){const a=(v||[]).filter(x=>Number.isFinite(x)).sort((x,y)=>x-y);if(!a.length)return null;const pos=(a.length-1)*Math.max(0,Math.min(1,q)),lo=Math.floor(pos),hi=Math.ceil(pos);return lo===hi?a[lo]:a[lo]+(a[hi]-a[lo])*(pos-lo)}
+function ncBand(m,i,win){const prior=m.slice(Math.max(0,i-1-(win||NC_WIN)),i-1).filter(Number.isFinite);if(prior.length<NC_MIN)return null;return {b68:ncQuant(prior,.68),b90:ncQuant(prior,.90)}}
+function ncProject(c,opt){
+  opt=opt||{};const win=opt.win||NC_WIN,n=opt.n||NC_N;
+  if(!Array.isArray(c)||c.length<NC_MIN+2)return null;
+  const m=ncMoves(c),px=c[c.length-1].c;
+  if(!(px>0))return null;
+  const recent=m.slice(-n).filter(Number.isFinite);
+  if(recent.length<NC_MIN)return null;
+  const p50=ncQuant(recent,.5),p68=ncQuant(recent,.68),p90=ncQuant(recent,.90);
+  let cases=0,i68=0,i90=0;
+  for(let i=Math.max(1,c.length-n);i<c.length;i++){const b=ncBand(m,i,win),mv=m[i-1];if(!b||!Number.isFinite(mv))continue;cases++;if(mv<=b.b68)i68++;if(mv<=b.b90)i90++}
+  return {tf:opt.tf||"",px,pct50:p50*100,pct68:p68*100,pct90:p90*100,lo68:px*(1-p68),hi68:px*(1+p68),lo90:px*(1-p90),hi90:px*(1+p90),cases,rate68:cases?i68/cases*100:null,rate90:cases?i90/cases*100:null,win,n};
+}
+function bxNcPaint(){
+  const P=BX.pair,cs=BX.candles,el=$("bxp-nc");
+  if(!P||!cs||!cs.length)return;
+  const nc=ncProject(cs,{tf:P.tf});BX.nc=nc;
+  if(BX.ncSer){try{BX.ncSer.setData(nc?[{time:Math.floor(cs[cs.length-1].t/1000)+(NC_SEC[P.tf]||3600),open:nc.px,high:nc.hi90,low:nc.lo90,close:nc.px}]:[])}catch(e){}}
+  if(el)el.innerHTML=nc?`<i style="background:#7aa2f7"></i>Next ${esc(P.tf)} candle: 2 in 3 past moves stayed inside ±${nc.pct68.toFixed(2)}%, 9 in 10 inside ±${nc.pct90.toFixed(2)}%${nc.rate68!=null?` <small>· measured ${Math.round(nc.rate68)}% inside over the last ${nc.cases} candles</small>`:""}`:`<i style="background:#7aa2f7"></i>Next candle: not enough history yet`;
+  const st=$("bxp-nc-stop");
+  if(!st)return;
+  const T=P.ta;
+  if(!nc||!T||!(nc.px>0)){st.hidden=true;st.innerHTML="";return}
+  const d=Math.abs(nc.px-T.stop)/nc.px*100,ratio=nc.pct68>0?d/nc.pct68:null;
+  st.hidden=false;
+  st.innerHTML=`The stop sits ${d.toFixed(2)}% from price${ratio!=null?`, ${ratio.toFixed(1)}x the typical ${esc(P.tf)} candle move (±${nc.pct68.toFixed(2)}%)`:""}. That range is measured from this pair's own candles and says nothing about direction.`;
+}
 // ---- chart (vendored Lightweight Charts, same loader as the setup sheet) ----
-function bxChartDestroy(){if(BX.chart){try{BX.chart.remove()}catch(e){}}BX.chart=null;BX.cs=null;BX.vs=null;BX.lines=[];BX.last=null}
+function bxChartDestroy(){if(BX.chart){try{BX.chart.remove()}catch(e){}}BX.chart=null;BX.cs=null;BX.vs=null;BX.lines=[];BX.last=null;BX.ncSer=null;BX.candles=null;BX.nc=null}
 async function bxChartLoad(){
   const P=BX.pair;if(!P)return;const seq=++BX.loadSeq,msg=$("bxp-msg");if(msg){msg.hidden=false;msg.textContent="Loading chart…"}
   bxWsStop();
@@ -2400,7 +2440,7 @@ async function bxChartLoad(){
   const LC=window.LightweightCharts;
   const chart=LC.createChart(el,{autoSize:true,layout:{background:{type:"solid",color:"#0b0e11"},textColor:"#929aa5",fontFamily:getComputedStyle(document.documentElement).getPropertyValue("--font")||"system-ui"},
     grid:{vertLines:{color:"rgba(43,49,57,.45)"},horzLines:{color:"rgba(43,49,57,.45)"}},rightPriceScale:{borderColor:"#2b3139",scaleMargins:{top:.08,bottom:.24}},
-    timeScale:{borderColor:"#2b3139",timeVisible:P.tf!=="1d",secondsVisible:false,rightOffset:4},crosshair:{mode:0},localization:{priceFormatter:p=>fmt(p)}});
+    timeScale:{borderColor:"#2b3139",timeVisible:P.tf!=="1d",secondsVisible:false,rightOffset:12},crosshair:{mode:0},localization:{priceFormatter:p=>fmt(p)}});
   const cser=chart.addCandlestickSeries({upColor:"#0ecb81",downColor:"#f6465d",borderVisible:false,wickUpColor:"#0ecb81",wickDownColor:"#f6465d",
     priceFormat:{type:"custom",formatter:p=>fmt(p),minMove:1e-8},
     autoscaleInfoProvider:orig=>{const a=orig();if(!a||!a.priceRange)return a;const lv=bxLevels(BX.fitAll);if(!lv.length)return a;
@@ -2408,12 +2448,13 @@ async function bxChartLoad(){
   const vser=chart.addHistogramSeries({priceScaleId:"vol",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});
   chart.priceScale("vol").applyOptions({scaleMargins:{top:.8,bottom:0}});
   const bars=cs.map(k=>({time:Math.floor(k.t/1000),open:k.o,high:k.h,low:k.l,close:k.c}));
+  BX.candles=cs;BX.ncSer=chart.addBarSeries({upColor:"rgba(122,162,247,.72)",downColor:"rgba(122,162,247,.72)",thinBars:false,priceLineVisible:false,lastValueVisible:false});
   cser.setData(bars);vser.setData(cs.map(k=>({time:Math.floor(k.t/1000),value:k.v,color:k.c>=k.o?"rgba(14,203,129,.45)":"rgba(246,70,93,.45)"})));
   BX.chart=chart;BX.cs=cser;BX.vs=vser;BX.last=Object.assign({},bars[bars.length-1]);
-  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-110),to:bars.length+3});
+  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-110),to:bars.length+10});
   chart.timeScale().subscribeVisibleLogicalRangeChange(()=>bxBand());
   if(msg)msg.hidden=true;
-  bxChartLines();bxWsStart();
+  bxChartLines();bxNcPaint();bxWsStart();
 }
 // Levels pulled into the autoscale so the setup stays on screen: zone + stop + T1 (all targets when asked).
 function bxLevels(all){const T=BX.pair&&BX.pair.ta;if(!T)return [];const a=[T.zone.bot,T.zone.top,T.stop];
@@ -2422,12 +2463,12 @@ function bxChartLines(){
   const P=BX.pair,leg=$("bxp-leg");if(!P)return;
   if(BX.cs){for(const l of BX.lines){try{BX.cs.removePriceLine(l)}catch(e){}}BX.lines=[]}
   const m=P.m&&P.ta?P.ta:null;
-  if(leg)leg.innerHTML=m?`<span><i style="background:${P.x.side==="bull"?"#0ecb81":"#f6465d"}"></i>Entry zone</span><span><i style="background:#f5a04a"></i>Stop</span><span><i style="background:#f0b90b"></i>T1–T${m.targets.length} chart levels</span><span>from the ${esc(dataTF)} scan</span>`:`<span>No setup levels to draw for ${esc(P.sym)} on the ${esc(dataTF)} scan.</span>`;
+  if(leg)leg.innerHTML=(m?`<span><i style="background:${P.x.side==="bull"?"#0ecb81":"#f6465d"}"></i>Entry zone</span><span><i style="background:#f5a04a"></i>Stop</span><span><i style="background:#f0b90b"></i>T1–T${m.targets.length} chart levels</span><span>from the ${esc(dataTF)} scan</span>`:`<span>No setup levels to draw for ${esc(P.sym)} on the ${esc(dataTF)} scan.</span>`)+`<span id="bxp-nc" class="nc-leg"></span>`;
   if(BX.cs&&m){const add=(price,color,title,style,w)=>{if(Number.isFinite(price)&&price>0)BX.lines.push(BX.cs.createPriceLine({price,color,lineWidth:w||1,lineStyle:style,axisLabelVisible:true,title}))};
     const zc=P.x.side==="bull"?"#0ecb81":"#f6465d";add(m.zone.top,zc,"Entry zone",0,1);add(m.zone.bot,zc,"Entry zone",0,1);
     add(m.stop,"#f5a04a","Stop",2,2);m.targets.forEach(t=>add(t.price,"#f0b90b","T"+t.n+" "+taShort(t.src),2,1));
     try{BX.cs.applyOptions({})}catch(e){}}
-  bxBand();
+  bxBand();bxNcPaint();
 }
 function bxBand(){
   const b=$("bx-band"),P=BX.pair;if(!b)return;
@@ -2447,6 +2488,7 @@ function bxWsStart(){
     BX.live={sym:BX.pair.sym,p:c,at:Date.now()};
     const bar={time:Math.floor(t/1000),open:o,high:h,low:l,close:c};
     if(BX.cs&&BX.last&&bar.time>=BX.last.time){try{BX.cs.update(bar);BX.vs.update({time:bar.time,value:v,color:c>=o?"rgba(14,203,129,.45)":"rgba(246,70,93,.45)"});BX.last=bar}catch(e){}}
+    if(BX.candles&&BX.candles.length){const lc=BX.candles[BX.candles.length-1];if(lc.t===t){lc.o=o;lc.h=h;lc.l=l;lc.c=c;lc.v=v}else if(t>lc.t){BX.candles.push({t,o,h,l,c,v})}bxNcPaint()}
   }catch(e){}};
   ws.onclose=()=>{if(BX.ws===ws){BX.ws=null;bxWsRetry(key)}};ws.onerror=()=>{try{ws.close()}catch(e){}};
 }

@@ -52,6 +52,15 @@ The calculation engine, alerts, live stream, MTF logic and the AI quick-check in
 - No exchange account, no API keys, no order code. Engine, alerts, live stream, MTF and AI request code are byte-identical to the base commit. New tests: `tests/paper.test.js`. Service worker cache: `signalsutra-shell-r5-paper-v1`.
 - Educational tool. Not financial advice.
 
+## Release 6: next-candle range (what a candle forecast can honestly say)
+
+- Source: Instagram reel `instagram.com/reel/Dg44DDVzXfS` (humaninloop.ai, 13 Dec 2026). Its claim: **Kronos**, an open-source foundation model for K-lines, tokenises candles (open, high, low, close, volume) the way ChatGPT tokenises words, predicts the next candle, is trained on 12B candles from 45+ exchanges, and runs on a normal gaming laptop. "Not a free money printing machine", it says, but "quant trading changed forever".
+- **Kronos itself was already tested for this app on 1-2 Nov 2026** and rejected: 28 days, 224 cases on BTC and ETH, its forecast error came out **worse than the naive last-price baseline** (BTC +17.5%, ETH +9.8%). The reel shows the same repository (now accepted at AAAI 2026), not a new model. It also cannot run here as designed: this app is static files with no server, no keys and no model download, and a 24.7M-parameter transformer is not a GitHub Pages asset.
+- What shipped instead is the honest part of the idea: a **next-candle range**. One muted bar is drawn to the right of the last candle at the chart timeframe, sized from this pair's own candles: 2 in 3 past moves stayed inside the typical band (68th percentile of past moves), 9 in 10 inside the wide band (90th). The legend shows the rate those bands **actually achieved** over the last 200 candles on that pair, measured out of sample: every band for candle *i* is built only from the candles before it (`tests/next-candle.test.js` proves there is no lookahead).
+- The setup card compares the stop distance with the typical candle move, so a stop sitting inside one candle's normal noise is visible before the trade is taken.
+- It never predicts direction, never claims an edge, needs no key and sends no order. Service worker cache: `signalsutra-shell-r6-next-candle-v1`.
+- Educational tool. Not financial advice.
+
 ## Run or deploy it yourself (free, no one else needed)
 
 The app is plain static files with no build step and no server of its own. It needs only: GitHub Pages (free) to host the files, Binance public market data (fetched by each visitor's browser), and, optionally, the existing free Cloudflare Worker for the AI quick check.
