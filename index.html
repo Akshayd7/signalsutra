@@ -687,6 +687,37 @@ body.pt-tk-on{overflow:hidden}
 .bt-trade{width:100%;margin-top:8px}
 @media(min-width:821px){#pt-page{max-width:760px;width:100%;margin:0 auto}}
 
+
+/* Cross-device layout safeguards: compact phones, landscape phones and narrow webviews. */
+@media(max-width:380px){
+  header.appbar{gap:8px;padding:10px 12px}
+  header.appbar h1{flex:1 1 100%;margin:0}
+  .appbar-actions{width:100%;justify-content:flex-end}
+  .controls{padding:8px 10px}
+  .controls-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .controls-row .seg{grid-column:1/-1;width:max-content;max-width:100%}
+  .controls-row .minlbl{min-width:0;white-space:nowrap}
+  #go{margin-left:0;justify-self:end}
+  .position-top{gap:6px}
+  .position-top .position-chart{min-width:44px}
+}
+@media(max-width:320px){
+  .brand b{font-size:15px}
+  .controls-row .seg button{min-width:44px;padding:0 8px}
+  .position-row,.bx-card{padding:10px}
+  .bxp-top{grid-template-columns:minmax(0,1fr);gap:6px}
+  .bxp-stats{text-align:left;grid-template-columns:auto auto;justify-content:start}
+  .bx-kv,.bx-out,.bx-calc{grid-template-columns:minmax(0,1fr)}
+  .bx-kv div.w,.bx-out div.big{grid-column:auto}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #fs .fl{max-height:30vh}
+  .pt-tk{max-height:100dvh}
+}
+@supports(height:100dvh){
+  #fs{height:100dvh}
+  body.bx #chat{max-height:calc(100dvh - 140px)}
+}
 </style></head><body>
 <div id="bx-top" role="banner"><div class="bx-r1"><span class="bx-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#181a20"/><path d="M5 18h5l3-8 5 14 3-9 2 3h4" fill="none" stroke="#f0b90b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Signal<em>Sutra</em></span></span><div id="bx-live" class="bx-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><span><b id="bx-live-t">Connecting</b> · <span id="bx-live-s">waiting for data</span></span></div></div>
 <label class="bx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bx-q" type="search" placeholder="Search coin, e.g. BTC" aria-label="Search markets" autocomplete="off" spellcheck="false"></label></div>
