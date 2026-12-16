@@ -761,6 +761,15 @@ body.bx .bx-hdr span:first-child{display:none}body.bx .bx-hdr span:nth-child(2){
 body.bx .bx-row{grid-template-columns:minmax(0,1fr) auto 84px;padding-left:18px}
 body.bx .bx-fav{display:none}body.bx .bx-row .bx-p{grid-column:1}body.bx .bx-note,body.bx .bx-sort,body.bx .bx-filt{display:none!important}
 body.bx #bx-nav{display:none!important}body.bx{padding-bottom:env(safe-area-inset-bottom)}body.bx #bx-top .bx-search{display:none!important}
+
+/* Release 15: triangle-first launch and clean terminal footer. */
+body.bx footer.r3-foot{display:none!important}
+body.bx .bx-startup{min-height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;color:#9aa4b2;text-align:center;padding:24px}
+body.bx .bx-startup svg{width:58px;height:58px;fill:none;stroke:#60a5fa;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 13px rgba(96,165,250,.28));animation:bx-triangle-pulse 1.7s ease-in-out infinite}
+body.bx .bx-startup b{font-size:17px;color:#e8edf5;letter-spacing:-.3px}
+body.bx .bx-startup span{font-size:13px}
+@keyframes bx-triangle-pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+body.bx .bx-skel{display:none!important}
 </style></head><body>
 <div id="bx-top" role="banner"><div class="bx-r1"><span class="bx-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#181a20"/><path d="M16 3.5 29 27H3L16 3.5Z" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Signal<em>Sutra</em></span></span><div id="bx-live" class="bx-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><span><b id="bx-live-t">Connecting</b> · <span id="bx-live-s">waiting for data</span></span></div></div>
 </div><input id="bx-q" type="search" hidden>
@@ -768,7 +777,7 @@ body.bx #bx-nav{display:none!important}body.bx{padding-bottom:env(safe-area-inse
 <div class="bx-mhead"><div><b>Top 6 setups</b><small id="bx-n-setups"></small><span>Ranked by setup quality · selected timeframe</span></div></div>
 <div id="bx-timeframes" class="bx-timeframes" role="group" aria-label="Scan timeframe"><button type="button" data-scan-tf="5m">5m</button><button type="button" data-scan-tf="15m">15m</button><button type="button" data-scan-tf="1h">1H</button></div>
 <div class="bx-hdr" aria-hidden="true"><span></span><span>Pair / Vol</span><span>Last price</span><span>24h chg%</span></div>
-<div id="bx-list"><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div></div>
+<div id="bx-list"><div class="bx-startup" role="status" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 56H4L32 5Z"/></svg><b>SignalSutra</b><span>Connecting to market data…</span></div></div>
 
 </section>
 <section id="bx-pair" aria-label="Pair details"></section>
@@ -1441,7 +1450,7 @@ async function scan(){
       const c=k.map(parseKline).filter(Boolean); /* any malformed required field drops the candle, never a fabricated 0 */out.push(analyse(t.symbol.replace("USDT",""),t,c))}catch(e){failed++}}}));
     if(!out.length)throw new Error("no data");
     if(scanTF===tf){
-    results=out;dataTF=scanTF;updatedAt=new Date();usedHost=host;scanFailed=false;syncDataState();render();if(fsState)renderFS();applyDeep();lvStart();lvPaint(true);mtfRefresh();
+    results=out;dataTF=scanTF;updatedAt=new Date();usedHost=host;scanFailed=false;syncDataState();render();if(typeof bxRenderMarkets==="function")bxRenderMarkets(true);if(fsState)renderFS();applyDeep();lvStart();lvPaint(true);mtfRefresh();
     try{isSilent=!baselined.has(scanTF);for(const r of out)checkAlerts(r,scanTF);if(isSilent)alertBatch=[];else flushAlerts();baselined.add(scanTF)}catch(e){console.error("alerts",e)}finally{isSilent=false}
     if(zoneState.size>5000)zoneState.clear();
     if(positionState.size>5000)positionState.clear();
@@ -2364,7 +2373,7 @@ function bxRenderMarkets(force){
     b.textContent={vol:"Volume",chg:"24h change",score:"Score"}[b.dataset.sort]+(on?(st.dir<0?" ↓":" ↑"):"")});
   document.querySelectorAll(".bx-filt [data-bxf]").forEach(b=>{const on=!!st[b.dataset.bxf];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("bx-n-fav").textContent=R2.st.watch.length||"";
-  if(!results.length){$("bx-n-setups").textContent="";if(scanFailed)box.innerHTML=`<div class="bx-empty">Market data unavailable right now. Binance public data may be blocked on this network. The app retries automatically.</div>`;return}
+  if(!results.length){$("bx-n-setups").textContent="";if(scanFailed)box.innerHTML=`<div class="bx-empty"><div class="bx-startup"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 56H4L32 5Z"/></svg><b>Unable to connect</b><span>Market data is not reachable. Check your internet connection and try again.</span><button type="button" class="bx-retry" id="bx-retry">Retry connection</button></div></div>`;return}
   const info={};for(const k of Object.keys(set)){try{info[k]=wyRead(set[k])}catch(e){console.error("wy",e)}}
   let rows=results.filter(r=>info[r.sym]&&!info[r.sym].low);
   $("bx-n-setups").textContent=rows.length+" shown";
@@ -2584,6 +2593,7 @@ function bxInit(){
   bxLoad();document.body.classList.add("bx");document.body.dataset.view="markets";
   const q=$("bx-q");q.addEventListener("input",()=>{BX.q=q.value;if(BX.view!=="markets")bxShow("markets");bxRenderMarkets(true)});
   $("bx-markets").addEventListener("click",e=>{
+    if(e.target.closest("#bx-retry")){scan();return}
     const fb=e.target.closest("[data-bxf]");if(fb){const k=fb.dataset.bxf;if(k==="scanner"){bxShow("setups");return}BX.st[k]=!BX.st[k];bxSave();bxRenderMarkets(true);return}
     const s=e.target.closest("[data-sort]");if(s){if(BX.st.sort===s.dataset.sort)BX.st.dir=-BX.st.dir;else{BX.st.sort=s.dataset.sort;BX.st.dir=-1}bxSave();bxRenderMarkets(true);return}
     const f=e.target.closest("[data-bxfav]");if(f){e.stopPropagation();bxToggleFav(f.dataset.bxfav);return}
