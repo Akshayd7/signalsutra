@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const { readCurrent, load } = require("./helpers/extract");
 
 // Exercise the exact production REST parser and grid validator without browser/network state.
-let dataTF = "1h";
-const X = load(readCurrent(), ["numOrNull", "parseKline", "contiguous"], "let dataTF = \"1h\";");
+const X = load(readCurrent(), ["numOrNull", "parseKline", "contiguous"],
+  'let dataTF = "1h"; const setTF = v => { dataTF = v; };', ["setTF"]);
 
 const H = 3600000;
 function row(overrides = {}) {
@@ -57,15 +57,15 @@ test("REST parser permits genuinely absent optional tail values without fabricat
 
 test("timeframe continuity requires aligned opens and exact adjacent intervals", () => {
   const mk = (t) => ({ t });
-  dataTF = "1h";
+  X.setTF("1h");
   assert.equal(X.contiguous([mk(H), mk(2 * H), mk(3 * H)]), true);
   assert.equal(X.contiguous([mk(H), mk(3 * H)]), false);
   assert.equal(X.contiguous([mk(H), mk(H + 1)]), false);
   assert.equal(X.contiguous([mk(2 * H), mk(H)]), false);
-  dataTF = "15m";
+  X.setTF("15m");
   assert.equal(X.contiguous([mk(900000), mk(1800000)]), true);
   assert.equal(X.contiguous([mk(900000), mk(2700000)]), false);
-  dataTF = "5m";
+  X.setTF("5m");
   assert.equal(X.contiguous([mk(300000), mk(600000)]), true);
   assert.equal(X.contiguous([mk(300000), mk(900000)]), false);
 });
