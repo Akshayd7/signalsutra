@@ -765,7 +765,7 @@ body.bx #bx-nav{display:none!important}body.bx{padding-bottom:env(safe-area-inse
 /* Release 15: triangle-first launch and clean terminal footer. */
 body.bx footer.r3-foot{display:none!important}
 body.bx .bx-startup{min-height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;color:#9aa4b2;text-align:center;padding:24px}
-body.bx .bx-startup svg{width:58px;height:58px;fill:none;stroke:#60a5fa;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 13px rgba(96,165,250,.28));animation:bx-triangle-pulse 1.7s ease-in-out infinite}
+body.bx .bx-startup svg{width:64px;height:64px;fill:none;stroke:#60a5fa;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 13px rgba(96,165,250,.28));animation:bx-triangle-pulse 1.7s ease-in-out infinite}
 body.bx .bx-startup b{font-size:17px;color:#e8edf5;letter-spacing:-.3px}
 body.bx .bx-startup span{font-size:13px}
 @keyframes bx-triangle-pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
@@ -876,7 +876,7 @@ body.bx .bx-skel{display:none!important}
 <nav id="bx-nav" aria-label="Main"><button type="button" data-nav="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V6M17 16V9"/></svg>Markets</button><button type="button" data-nav="paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>Paper</button><button type="button" data-nav="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>Ask</button></nav>
 <footer class="r3-foot">Educational tool. Not financial advice. · Data: Binance public market data (not affiliated) · <a href="privacy.html">Privacy</a> · Charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a></footer>
 <script>
-const HOSTS=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
+const HOSTS=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com","https://api2.binance.com","https://api-gcp.binance.com"];
 let isSilent=false,baselined=new Set(),usedHost=null,stat=null,deep=null,host=null,tf="1h",timer=null,busy=false,results=[],open={},dataTF="1h",updatedAt=null;
 let scanFailed=false; // true after a failed scan until the next successful one (old cards stay, dimmed, explanations marked stale)
 // Inline SVG icons (no icon font, no CDN). Decorative: the button text carries the meaning.
@@ -1053,7 +1053,7 @@ if(typeof renderPositions==="function"){
 }
 async function api(path){
   const list=host?[host]:HOSTS;let err;
-  for(const h of list){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(h+path,{signal:ac.signal});if(!r.ok)throw new Error(h+" "+r.status);const j=await r.json();clearTimeout(to);host=h;return j}catch(e){clearTimeout(to);err=e}}
+  for(const h of list){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(h+path,{signal:ac.signal});if(!r.ok)throw new Error(h+" "+r.status);const j=await r.json();clearTimeout(to);host=h;return j}catch(e){clearTimeout(to);err=e}}
   host=null;throw err;
 }
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
