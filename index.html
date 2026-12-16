@@ -1052,9 +1052,20 @@ if(typeof renderPositions==="function"){
   renderPositions=function(){_aiRP();aiDecoratePositions();};
 }
 async function api(path){
-  const list=host?[host]:HOSTS;let err;
-  for(const h of list){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(h+path,{signal:ac.signal});if(!r.ok)throw new Error(h+" "+r.status);const j=await r.json();clearTimeout(to);host=h;return j}catch(e){clearTimeout(to);err=e}}
-  host=null;throw err;
+  // Race public Binance mirrors instead of waiting 8s x N sequentially.
+  const list=host?[host,...HOSTS.filter(h=>h!==host)]:HOSTS;
+  const attempts=list.map(async h=>{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5500);
+    try{
+      const r=await fetch(h+path,{signal:ac.signal,cache:"no-store"});
+      if(!r.ok)throw new Error(new URL(h).host+" HTTP "+r.status);
+      const j=await r.json();
+      if(j&&j.code)throw new Error(new URL(h).host+" "+j.msg);
+      host=h;return j;
+    }finally{clearTimeout(to)}
+  });
+  try{return await Promise.any(attempts)}
+  catch(e){host=null;const reasons=e&&e.errors?e.errors.map(x=>x&&x.message||String(x)):[];throw new Error(reasons.slice(0,3).join(" | ")||"All Binance market-data endpoints failed")}
 }
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 function fmt(p){return p>=1000?Math.round(p).toLocaleString("en-US"):p>=100?p.toFixed(1):p>=10?p.toFixed(2):p>=1?p.toFixed(3):p>=0.1?p.toFixed(4):p.toPrecision(4)}
