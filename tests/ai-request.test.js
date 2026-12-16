@@ -25,7 +25,7 @@ function __setResults(x){results=x}
 function __getCalls(){return __calls}
 `;
 const EXTRA = ["__store", "__setResults", "__getCalls"];
-const VIEW = ["esc", "MTF", "mtfKey", "mtfText", "mtfPaint", "positionDistance", "positionCandidates", "positionRows", "posWhy", "planPct", "planLine", "tradePlan", "contiguous", "fmtVol", "cvdSeries", "cvdSpark", "volPanel", "renderPositions", "AI_WORKER_URL", "aiParseZoneRow", "aiRunQuick"];
+const VIEW = ["safeReportURL", "esc", "MTF", "mtfKey", "mtfText", "mtfPaint", "positionDistance", "positionCandidates", "positionRows", "posWhy", "planPct", "planLine", "tradePlan", "contiguous", "fmtVol", "cvdSeries", "cvdSpark", "volPanel", "renderPositions", "AI_WORKER_URL", "aiParseZoneRow", "aiRunQuick"];
 const R1 = ["ICON", "TF_MS", "TF_WORDS", "CLOCK_SKEW_MS", "hhmm", "finOr", "cardModel", "plainLevel", "EXPLAIN_END", "explain", "explainHTML", "modelCtx", "explainBlock", "cardTime"];
 
 function env(html, isBase) {
@@ -61,6 +61,15 @@ async function request(E, cardHTML, side) {
   const calls = E.__getCalls();
   return { row, call: calls[calls.length - 1] };
 }
+
+test("AI report links accept HTTPS only", () => {
+  const safe = env(current).safeReportURL;
+  assert.equal(safe("https://example.com/report"), "https://example.com/report");
+  assert.equal(safe("javascript:alert(1)"), "");
+  assert.equal(safe("data:text/html,hello"), "");
+  assert.equal(safe("http://example.com/report"), "");
+  assert.equal(safe("not a URL"), "");
+});
 
 test("worker URL constant is unchanged", () => {
   assert.equal(env(current).AI_WORKER_URL, WORKER);
