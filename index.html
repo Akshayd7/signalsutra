@@ -1447,7 +1447,7 @@ async function scan(){
     if(positionState.size>5000)positionState.clear();
     stat={loaded:out.length,total:top.length,candle:Math.max(...out.map(r=>r.liveTime))};renderStatus();
     }
-  }catch(e){scanFailed=true;$("status").textContent=(navigator.onLine===false?"You are offline. ":"")+"Data unavailable: "+e.message+". Binance API may be blocked on this network (try another network or VPN off).";try{syncDataState();if(results.length)render();else showNoData()}catch(_){}}
+  }catch(e){scanFailed=true;const reason=(navigator.onLine===false?"You are offline. ":"")+"Data unavailable: "+e.message+". Binance market-data API may be blocked on this network. Check connection, disable VPN/ad blocker temporarily, or try another network."; $("status").textContent=reason;try{syncDataState();if(results.length)render();else showNoData();if(typeof bxRenderMarkets==="function")bxRenderMarkets(true)}catch(err){console.error("scan error UI",err)}}
   busy=false;if(scanTF!==tf)scan();else sched();
 }
 function sched(){clearTimeout(timer);if($("auto").checked)timer=setTimeout(scan,60000)}
