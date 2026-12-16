@@ -763,7 +763,7 @@ body.bx .bx-fav{display:none}body.bx .bx-row .bx-p{grid-column:1}body.bx .bx-not
 body.bx #bx-nav{display:none!important}body.bx{padding-bottom:env(safe-area-inset-bottom)}body.bx #bx-top .bx-search{display:none!important}
 </style></head><body>
 <div id="bx-top" role="banner"><div class="bx-r1"><span class="bx-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#181a20"/><path d="M16 3.5 29 27H3L16 3.5Z" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Signal<em>Sutra</em></span></span><div id="bx-live" class="bx-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><span><b id="bx-live-t">Connecting</b> · <span id="bx-live-s">waiting for data</span></span></div></div>
-</div>
+</div><input id="bx-q" type="search" hidden>
 <section id="bx-markets" aria-label="Markets">
 <div class="bx-mhead"><div><b>Top 6 setups</b><small id="bx-n-setups"></small><span>Ranked by setup quality · selected timeframe</span></div></div>
 <div id="bx-timeframes" class="bx-timeframes" role="group" aria-label="Scan timeframe"><button type="button" data-scan-tf="5m">5m</button><button type="button" data-scan-tf="15m">15m</button><button type="button" data-scan-tf="1h">1H</button></div>
@@ -2614,7 +2614,7 @@ function bxInit(){
   window.addEventListener("popstate",()=>{const s=history.state;
     if(s&&s.bx==="pair"&&s.sym){if(!BX.pair||BX.pair.sym!==s.sym)bxPairOpen(s.sym,false);return}
     if(BX.view==="pair")bxShow("markets")});
-  document.querySelectorAll("[data-scan-tf]").forEach(b=>{b.classList.toggle("on",b.dataset.scanTf===dataTF);b.addEventListener("click",()=>{const target=document.querySelector(`#tf button[data-v="${b.dataset.scanTf}"]`);if(target)target.click()})});
+  document.querySelectorAll("[data-scan-tf]").forEach(b=>{b.classList.toggle("on",b.dataset.scanTf===dataTF);b.addEventListener("click",()=>{const target=document.querySelector(`#tf button[data-v="${b.dataset.scanTf}"]`);if(target){target.click();document.querySelectorAll("[data-scan-tf]").forEach(x=>x.classList.toggle("on",x===b))}})});
   bxRenderMarkets(true);bxNav();setInterval(bxTick,1000);
 }
 // ---- Release 5: chart-level targets (ta*), risk checks (rk*), setup read (wy*), paper trading (pt*), backtest (bt*) ----
