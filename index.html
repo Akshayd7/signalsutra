@@ -750,16 +750,26 @@ body.bx .bx-card{background:linear-gradient(145deg,rgba(255,255,255,.035),transp
 body.bx .bx-kv div,body.bx .bx-out div{background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012)),#202630;border:1px solid rgba(255,255,255,.035)}
 @media(hover:hover){body.bx .bx-row:hover{background:rgba(255,255,255,.035)}body.bx .bx-sort button:hover,body.bx .bx-filt button:hover{border-color:rgba(240,185,11,.42)}}
 @media(prefers-reduced-motion:reduce){body.bx .bx-sort button,body.bx .bx-filt button,body.bx .bx-row,body.bx #bx-nav button{transition:none}}
+
+/* Release 10: focused six-setup terminal. */
+.bx-timeframes{display:flex;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.bx-timeframes button{min-width:58px;min-height:38px;border:1px solid #303844;border-radius:9px;background:#1b2028;color:var(--mut);font:700 13px var(--font,system-ui)}
+.bx-timeframes button.on{background:rgba(240,185,11,.14);border-color:rgba(240,185,11,.65);color:#ffe08a;box-shadow:0 0 0 2px rgba(240,185,11,.06)}
+body.bx #bx-top{padding-bottom:5px}body.bx .bx-mhead{padding-top:14px;padding-bottom:6px}body.bx .bx-mhead b{font-size:19px}
+body.bx .bx-hdr{grid-template-columns:minmax(0,1fr) auto 84px;padding-left:18px;padding-right:14px}
+body.bx .bx-hdr span:first-child{display:none}body.bx .bx-hdr span:nth-child(2){grid-column:1}
+body.bx .bx-row{grid-template-columns:minmax(0,1fr) auto 84px;padding-left:18px}
+body.bx .bx-fav{display:none}body.bx .bx-row .bx-p{grid-column:1}body.bx .bx-note,body.bx .bx-sort,body.bx .bx-filt{display:none!important}
+body.bx #bx-nav{display:none!important}body.bx{padding-bottom:env(safe-area-inset-bottom)}body.bx #bx-top .bx-search{display:none!important}
 </style></head><body>
 <div id="bx-top" role="banner"><div class="bx-r1"><span class="bx-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#181a20"/><path d="M16 3.5 29 27H3L16 3.5Z" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Signal<em>Sutra</em></span></span><div id="bx-live" class="bx-live off" role="status" aria-live="polite"><i class="ldot" aria-hidden="true"></i><span><b id="bx-live-t">Connecting</b> · <span id="bx-live-s">waiting for data</span></span></div></div>
-<label class="bx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bx-q" type="search" placeholder="Search coin, e.g. BTC" aria-label="Search markets" autocomplete="off" spellcheck="false"></label></div>
+</div>
 <section id="bx-markets" aria-label="Markets">
-<div class="bx-mhead"><div><b>Setups</b> <small id="bx-n-setups"></small><span>coins in or near an entry zone</span></div><button type="button" class="bx-link" data-bxf="scanner">Scanner &amp; filters ›</button></div>
-<div class="bx-sort" role="group" aria-label="Sort setups">Sort<button type="button" data-sort="score">Score</button><button type="button" data-sort="vol">Volume</button><button type="button" data-sort="chg">24h change</button></div>
-<div class="bx-filt" role="group" aria-label="Filters"><button type="button" data-bxf="fav" aria-pressed="false">★ Favorites <small id="bx-n-fav"></small></button><button type="button" data-bxf="lowQ" aria-pressed="false">Show low quality <small id="bx-n-low"></small></button></div>
+<div class="bx-mhead"><div><b>Top 6 setups</b><small id="bx-n-setups"></small><span>Ranked by setup quality · selected timeframe</span></div></div>
+<div id="bx-timeframes" class="bx-timeframes" role="group" aria-label="Scan timeframe"><button type="button" data-scan-tf="5m">5m</button><button type="button" data-scan-tf="15m">15m</button><button type="button" data-scan-tf="1h">1H</button></div>
 <div class="bx-hdr" aria-hidden="true"><span></span><span>Pair / Vol</span><span>Last price</span><span>24h chg%</span></div>
 <div id="bx-list"><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div></div>
-<p class="bx-note" id="bx-note">Only coins with a setup are listed (search finds any scanned pair). Scans the top 30 USDT pairs on Binance spot by 24h volume, plus PAXG. Targets are past chart levels; low quality = R:R after fees under 1.5 or a failed risk check. Score is a heuristic structure score (0-100), not a probability. Setups describe price structure, not a recommendation.</p>
+
 </section>
 <section id="bx-pair" aria-label="Pair details"></section>
 
@@ -2356,14 +2366,10 @@ function bxRenderMarkets(force){
   $("bx-n-fav").textContent=R2.st.watch.length||"";
   if(!results.length){$("bx-n-setups").textContent="";if(scanFailed)box.innerHTML=`<div class="bx-empty">Market data unavailable right now. Binance public data may be blocked on this network. The app retries automatically.</div>`;return}
   const info={};for(const k of Object.keys(set)){try{info[k]=wyRead(set[k])}catch(e){console.error("wy",e)}}
-  let rows=q?results.filter(r=>r.sym.includes(q)):results.filter(r=>info[r.sym]);
-  const nLow=q?0:rows.filter(r=>info[r.sym].low).length;
-  if(!q&&!st.lowQ)rows=rows.filter(r=>!info[r.sym].low);
-  if(st.favOnly)rows=rows.filter(r=>bxFav(r.sym));
-  $("bx-n-setups").textContent=Object.keys(info).length-nLow+(nLow?" (+"+nLow+" low)":"");$("bx-n-low").textContent=nLow||"";
-  const key={vol:r=>{const t=BX.t24[r.sym];return t&&t.qv!=null?t.qv:-1},chg:r=>{const c=bxChg(r.sym);return c==null?-1e9:c},score:r=>set[r.sym]?set[r.sym].score:Math.max(r.bull.score,r.bear.score)}[st.sort];
-  const lowOf=r=>info[r.sym]?(info[r.sym].low?1:0):2;
-  rows.sort((a,b)=>lowOf(a)-lowOf(b)||(key(a)-key(b))*st.dir||a.sym.localeCompare(b.sym));
+  let rows=results.filter(r=>info[r.sym]&&!info[r.sym].low);
+  $("bx-n-setups").textContent=rows.length+" shown";
+  rows.sort((a,b)=>(set[b.sym]?.score||0)-(set[a.sym]?.score||0)||a.sym.localeCompare(b.sym));
+  rows=rows.slice(0,6);
   if(!rows.length){box.innerHTML=`<div class="bx-empty">${q?"No scanned pair matches “"+esc(q)+"”. The app scans the top 30 USDT pairs by volume, plus PAXG.":st.favOnly?"None of your favorites has a setup right now.":"<b>No setups right now. Scanner checks again on next refresh.</b><br>No clear setup = no trade."+(nLow?" "+nLow+" low-quality setup"+(nLow>1?"s are":" is")+" hidden (tap Show low quality).":"")}</div>`;return}
   box.innerHTML=rows.map(r=>{const t=BX.t24[r.sym],c=bxChg(r.sym),L=r2Live(r.sym),fav=bxFav(r.sym),I=info[r.sym],x=set[r.sym],sc=x?x.score:Math.max(r.bull.score,r.bear.score);
     const sub=I?`<span class="bx-sum">${esc(I.why.summary)}</span>`:`<span class="bx-sum">No setup · Vol ${t?bxVol(t.qv):"…"}</span>`;
@@ -2608,6 +2614,7 @@ function bxInit(){
   window.addEventListener("popstate",()=>{const s=history.state;
     if(s&&s.bx==="pair"&&s.sym){if(!BX.pair||BX.pair.sym!==s.sym)bxPairOpen(s.sym,false);return}
     if(BX.view==="pair")bxShow("markets")});
+  document.querySelectorAll("[data-scan-tf]").forEach(b=>{b.classList.toggle("on",b.dataset.scanTf===dataTF);b.addEventListener("click",()=>{const target=document.querySelector(`#tf button[data-v="${b.dataset.scanTf}"]`);if(target)target.click()})});
   bxRenderMarkets(true);bxNav();setInterval(bxTick,1000);
 }
 // ---- Release 5: chart-level targets (ta*), risk checks (rk*), setup read (wy*), paper trading (pt*), backtest (bt*) ----
