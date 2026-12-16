@@ -2370,7 +2370,7 @@ function bxRenderMarkets(force){
   $("bx-n-setups").textContent=rows.length+" shown";
   rows.sort((a,b)=>(set[b.sym]?.score||0)-(set[a.sym]?.score||0)||a.sym.localeCompare(b.sym));
   rows=rows.slice(0,6);
-  if(!rows.length){box.innerHTML=`<div class="bx-empty">${q?"No scanned pair matches “"+esc(q)+"”. The app scans the top 30 USDT pairs by volume, plus PAXG.":st.favOnly?"None of your favorites has a setup right now.":"<b>No setups right now. Scanner checks again on next refresh.</b><br>No clear setup = no trade."+(nLow?" "+nLow+" low-quality setup"+(nLow>1?"s are":" is")+" hidden (tap Show low quality).":"")}</div>`;return}
+  if(!rows.length){box.innerHTML=`<div class="bx-empty"><b>No qualifying setups right now.</b><br>The scanner checks again on its next refresh. No clear setup = no trade.</div>`;return}
   box.innerHTML=rows.map(r=>{const t=BX.t24[r.sym],c=bxChg(r.sym),L=r2Live(r.sym),fav=bxFav(r.sym),I=info[r.sym],x=set[r.sym],sc=x?x.score:Math.max(r.bull.score,r.bear.score);
     const sub=I?`<span class="bx-sum">${esc(I.why.summary)}</span>`:`<span class="bx-sum">No setup · Vol ${t?bxVol(t.qv):"…"}</span>`;
     const tags=I?bxTagHTML(x)+`<span class="bx-tag st-${I.strength.level.toLowerCase()}">${I.strength.level}</span>`+(I.low?'<span class="bx-tag s">Low quality</span>':""):"";
